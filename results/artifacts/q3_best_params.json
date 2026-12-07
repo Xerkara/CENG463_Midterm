@@ -1,0 +1,19 @@
+{
+  "Ridge": {
+    "model__alpha": 0.06309573444801933
+  },
+  "Lasso": {
+    "model__alpha": 0.0007196856730011514
+  },
+  "DecisionTree": {
+    "model__max_depth": 15,
+    "model__min_samples_leaf": 20
+  },
+  "RandomForest": {
+    "model__max_features": 0.33,
+    "model__min_samples_leaf": 1
+  },
+  "Poly2+Ridge": {
+    "model__alpha": 39.81071705534978
+  }
+}

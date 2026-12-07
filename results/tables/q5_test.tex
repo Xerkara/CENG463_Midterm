@@ -1,0 +1,22 @@
+\begin{table}[H]
+\centering
+\small
+\caption{Single final evaluation on the untouched test partition ($n=9758$). All frozen candidates refitted on train+validation; 95\% CI from 2000 bootstrap resamples of test examples (descriptive only).}
+\label{tab:q5_test}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lrrlrrrrr}
+\toprule
+model & accuracy & macro\_f1 & macro\_f1 95\% CI & F1 <=50K & F1 >50K & recall >50K & roc\_auc & pr\_auc \\
+\midrule
+Dummy & 0.7606 & 0.4320 & [0.429, 0.435] & 0.8640 & 0.0000 & 0.0000 & -- & -- \\
+LogReg & 0.8433 & 0.7705 & [0.761, 0.780] & 0.8998 & 0.6412 & 0.5848 & 0.8960 & 0.7333 \\
+NaiveBayes & 0.8121 & 0.7684 & [0.759, 0.777] & 0.8690 & 0.6678 & 0.7890 & 0.8961 & 0.7324 \\
+kNN & 0.8427 & 0.7769 & [0.767, 0.786] & 0.8981 & 0.6558 & 0.6259 & 0.8944 & 0.7269 \\
+DecisionTree  [SELECTED] & 0.8568 & 0.7905 & [0.781, 0.800] & 0.9084 & 0.6726 & 0.6143 & 0.9073 & 0.7772 \\
+RandomForest & 0.8650 & 0.8030 & [0.793, 0.813] & 0.9135 & 0.6925 & 0.6348 & 0.9151 & 0.8013 \\
+AdaBoost & 0.8599 & 0.7920 & [0.782, 0.802] & 0.9108 & 0.6732 & 0.6027 & 0.9158 & 0.7972 \\
+GradBoost & 0.8687 & 0.8094 & [0.800, 0.819] & 0.9157 & 0.7031 & 0.6494 & 0.9241 & 0.8117 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

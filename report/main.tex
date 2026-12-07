@@ -1,0 +1,352 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=2.1cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{booktabs,float,graphicx,amsmath,xcolor,hyperref,enumitem,caption}
+\usepackage[section]{placeins}
+\graphicspath{{figures/}}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black}
+\captionsetup{font=small,labelfont=bf}
+\setlist{nosep,leftmargin=1.4em}
+
+% ---------------------------------------------------------------------------
+% STUDENT TODO boxes: the exam forbids LLM-written scientific interpretation.
+% Every \interp{...} box marks a place where YOU must write the analysis in your
+% own words, using the tables/figures cited next to it. Delete the box afterwards.
+% ---------------------------------------------------------------------------
+\newcommand{\interp}[1]{\par\smallskip\noindent\fcolorbox{orange!70!black}{yellow!12}{%
+  \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small\textbf{\textcolor{orange!60!black}{[STUDENT INTERPRETATION REQUIRED]}} #1}}\par\smallskip}
+\newcommand{\fillin}[1]{\textcolor{red}{\textbf{[#1]}}}
+\newcommand{\fig}[3][\linewidth]{\begin{figure}[H]\centering\includegraphics[width=#1]{#2}\caption{#3}\label{fig:#2}\end{figure}}
+
+\title{\textbf{CENG 463 -- Machine Learning}\\Take-Home Midterm Report}
+\author{\fillin{Name Surname} \quad Student ID: \fillin{StudentID}\\[2pt]
+\small Code \& results: \url{https://github.com/Xerkara/CENG463_Midterm}}
+\date{Fall 2026--27}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+% ===========================================================================
+\section{Introduction, research questions and datasets}
+% ===========================================================================
+This study follows one fixed experimental protocol across all five questions. Questions 1, 2, 4 and 5
+use a single binary classification task and one fixed train/validation/test partition; Question 3 uses a
+separate regression dataset.
+
+\paragraph{Research questions.}
+\begin{enumerate}[label=\textbf{RQ\arabic*}]
+  \item How large is the optimism introduced by common leakage mistakes, compared with a leakage-safe pipeline? (Q1)
+  \item How do Logistic Regression, Naive Bayes and $k$-NN compare against a majority baseline, and how do
+        representation, class imbalance and the decision threshold change their errors? (Q2)
+  \item How do model complexity and $L_2$/$L_1$ regularisation affect generalisation in a continuous-target problem? (Q3)
+  \item What do bagging and boosting add over a single tree in accuracy, cost and interpretability? (Q4)
+  \item Which candidate should be deployed when performance, robustness, uncertainty, cost and interpretability are all considered? (Q5)
+\end{enumerate}
+
+\paragraph{Classification dataset (Q1, Q2, Q4, Q5).} UCI \emph{Adult} / Census Income \cite{adult}, obtained
+from OpenML (dataset \texttt{adult}, version~2). Domain: 1994 US Census extract. Target: annual income
+\texttt{>50K} (positive) vs.\ \texttt{<=50K}. 48,842 rows and 14 attributes: 6 integer (age, fnlwgt,
+education-num, capital-gain, capital-loss, hours-per-week) and 8 categorical (workclass, education,
+marital-status, occupation, relationship, race, sex, native-country). Class distribution: 37,155
+(76.07\%) vs.\ 11,687 (23.93\%).
+
+\paragraph{Regression dataset (Q3).} \emph{California Housing} \cite{california} (scikit-learn loader): 20,640
+census block groups from the 1990 US census, 8 numeric predictors, target \texttt{MedHouseVal} = median house value
+in units of USD~100{,}000.
+
+% ===========================================================================
+\section{Data audit, preprocessing and leakage controls (Question 1)}
+% ===========================================================================
+\subsection{Dataset audit (Q1a, Q1e)}
+\input{tables/q1_audit.tex}
+\input{tables/q1_missing_vs_target.tex}
+\input{tables/q1_relationship_vs_sex.tex}
+\fig{q1_distributions}{Class distribution and three heavy-tailed or capped numeric predictors (raw data).}
+
+Decisions taken from the audit: the 52 exact duplicate rows are removed \emph{before} splitting (so an identical
+record cannot appear in both training and test data); \texttt{fnlwgt} (a census sampling weight) and
+\texttt{education} (one-to-one with \texttt{education-num}, verified in code) are dropped; missing categorical values
+are kept as an explicit \texttt{Missing} level; rare \texttt{native-country} levels are grouped as ``infrequent''
+by the one-hot encoder (fitted on training data).
+
+\interp{Q1a: describe missing values, duplicates, anomalous values (top-codes 99999, 90, 99) and potentially
+problematic predictors (fnlwgt, education/education-num redundancy, relationship vs.\ sex, native-country cardinality,
+sensitive attributes such as sex and race). Use Tables~\ref{tab:q1_audit}--\ref{tab:q1_relationship_vs_sex}.}
+
+\subsection{Partitions and stratified vs.\ random sampling (Q1b)}
+\input{tables/q1_split_sizes.tex}
+\input{tables/q1_strat_vs_random.tex}
+\fig{q1_strat_vs_random}{Distribution of the absolute deviation of the test-set positive rate from the overall rate over 500 repeated splits, for random and stratified sampling at three dataset sizes.}
+
+\interp{Q1b: justify the 60/20/20 hold-out design; quantify the difference between stratified and random
+sampling (Table~\ref{tab:q1_strat_vs_random}); discuss when each approach may fail (small $n$, rare classes,
+covariates that stratification on $y$ does not control -- last column -- grouped/temporal data).}
+
+\subsection{Leakage-safe preprocessing pipeline (Q1c)}
+All preprocessing is implemented as scikit-learn \texttt{Pipeline}/\texttt{ColumnTransformer} objects
+(\texttt{src/common.py}); they are fitted only by \texttt{.fit()} on the training partition, or on the training
+folds inside cross-validation. Unknown categories at prediction time are mapped to the infrequent bucket (one-hot)
+or to a dedicated code (ordinal).
+\input{tables/q1_transform_by_family.tex}
+\input{tables/q1_representations.tex}
+
+\interp{Q1c: explain why each transformation is (ir)relevant for each model family.}
+
+\subsection{Controlled leakage demonstration (Q1d)}
+Three deliberately \textbf{INVALID} procedures are compared with their valid counterparts, using 5-fold stratified
+cross-validation on the training partition only:
+\textbf{D1} imputation/encoding/scaling fitted on all training rows before CV;
+\textbf{D2} univariate feature selection (\texttt{SelectKBest}, $k=20$) fitted on all rows before CV, in a
+small-$n$/large-$p$ setting ($n=500$ rows, 2000 Gaussian noise features; D2 uses noise only, D2$'$ adds the real
+features), repeated on 10 random subsamples;
+\textbf{D3} a target-derived feature: in-sample mean target of a high-cardinality crossed key
+(occupation $\times$ country $\times$ education-num $\times$ age band $\times$ hours) computed on all rows, versus
+scikit-learn's cross-fitted \texttt{TargetEncoder} inside the pipeline.
+The invalid procedures are used only for this demonstration.
+\input{tables/q1_leakage.tex}
+\input{tables/q1_leakage_validation.tex}
+\fig[0.75\linewidth]{q1_leakage}{Valid vs.\ INVALID procedures: cross-validated macro-F1 (mean $\pm$ sd over folds or subsamples). Dotted line: chance-level macro-F1 0.5.}
+
+\interp{Q1d: report and explain the optimism of each invalid procedure. Why is D1 nearly harmless here while D2/D3
+inflate CV scores? Why is the apparent improvement untrustworthy -- compare the INVALID CV score with the
+validation result of the same procedure (Table~\ref{tab:q1_leakage_validation}).}
+
+\subsection{Experimental protocol and failure modes (Q1e)}
+\fig{q1_protocol}{Experimental protocol shared by Questions 1, 2, 4 and 5.}
+
+\interp{Q1e: explain at least three failure modes that would invalidate results even though the code runs
+(e.g.\ duplicates across partitions, selection on test metrics, preprocessing outside the CV loop, distribution
+shift between 1994 census and deployment, threshold chosen on test, \ldots).}
+
+% ===========================================================================
+\section{Methods and experimental design (Questions 1--5)}
+% ===========================================================================
+\paragraph{Q2 classifiers.} Majority-class \texttt{DummyClassifier}; \texttt{LogisticRegression} (L2, lbfgs) on
+one-hot + standardised features; Naive Bayes with two representations: \texttt{GaussianNB} on one-hot + standardised
+features, and \texttt{CategoricalNB} on quantile-binned numerics + ordinal categoricals (the representation that
+matches the NB assumptions for mixed tabular data); $k$-NN (Euclidean) on one-hot + standardised features.
+Imbalance interventions: class weights (LogReg) and random oversampling of the minority class applied to the
+training partition only ($k$-NN, NB). A decision-threshold sweep is reported for the selected LogReg.
+
+\paragraph{Q3 regressors.} Dummy (mean), OLS, Ridge, Lasso, degree-2 polynomial + Ridge, Decision-tree regressor and
+Random-forest regressor; scaling (\texttt{StandardScaler}) inside the pipelines of the linear models.
+Complexity is varied via polynomial degree (1--5), tree depth (1--30) and training-set size (learning curves).
+
+\paragraph{Q4 tree models.} Decision tree (Gini vs.\ entropy), Random Forest, AdaBoost (decision stumps) and
+Gradient Boosting, on ordinal-encoded unscaled features, plus the strongest non-tree classifier of Q2 as
+reference. Boosting curves are obtained from staged predictions. Importance: impurity-based MDI (training data) vs.\
+permutation importance on the validation partition (10 repeats, macro-F1).
+
+\paragraph{Q5 selection.} Seven frozen candidates (LogReg, NB, $k$-NN, DT, RF, AdaBoost, GB); 5-fold stratified CV
+on train+validation; robustness on validation under Gaussian numeric noise (4 severities) and MCAR missingness
+(3 severities); paired bootstrap CIs; weighted multi-criteria rule with sensitivity analysis; single test evaluation.
+
+% ===========================================================================
+\section{Validation scheme, tuning grids, random seeds and environment}
+% ===========================================================================
+\begin{itemize}
+  \item \textbf{Seed} 42 for every split, model and resampling (\texttt{SEED} in \texttt{src/common.py}).
+  \item \textbf{Classification}: stratified 60/20/20 split (Table~\ref{tab:q1_split_sizes}); every Q2/Q4
+        configuration is fitted on TRAIN and selected by VALIDATION macro-F1. Q5 uses 5-fold stratified CV on
+        TRAIN+VALIDATION. The TEST partition is used once (Section~\ref{sec:final}).
+  \item \textbf{Selection metric}: macro-F1 (both classes weighted equally; robust to the 76/24 imbalance).
+  \item \textbf{Regression}: 60/20/20 split stratified on target quintiles; hyper-parameters by 5-fold CV on TRAIN
+        (RMSE); VALIDATION for model comparison and residual analysis; TEST once at the end.
+\end{itemize}
+
+\begin{table}[H]\centering\small
+\caption{Classification search spaces (all fitted on TRAIN, scored on VALIDATION).}\label{tab:grids}
+\begin{tabular}{lp{11.2cm}}\toprule
+Model & Grid \\\midrule
+LogReg & $C\in\{10^{-3},10^{-2},10^{-1},1,10,100\}$ $\times$ class\_weight $\in\{\text{None},\text{balanced}\}$ (12) \\
+Naive Bayes & Gaussian: var\_smoothing $\in\{10^{-9},10^{-7},10^{-5},10^{-3},10^{-1}\}$; Categorical: bins $\in\{5,10,20\}$ $\times$ $\alpha\in\{0.01,0.1,0.5,1,2,5\}$ (23) \\
+$k$-NN & $k\in\{1,5,15,31,51,101\}$ $\times$ weights $\in\{\text{uniform},\text{distance}\}$ (12) \\
+Decision tree & criterion $\in\{\text{gini},\text{entropy}\}$ $\times$ max\_depth $\in\{3,5,8,12,16,\text{None}\}$ $\times$ min\_samples\_leaf $\in\{1,5,20,50,100\}$ $\times$ ccp\_alpha $\in\{0,10^{-4},5\cdot10^{-4},10^{-3}\}$ (240) \\
+Random forest & n\_estimators $\in\{50,100,200,400\}$ $\times$ max\_depth $\in\{8,16,\text{None}\}$ $\times$ max\_features $\in\{\sqrt{p},0.5,1.0\}$ (36) \\
+AdaBoost & learning\_rate $\in\{0.05,0.1,0.5,1.0,1.5\}$ $\times$ n\_estimators $1..500$ (staged) \\
+Gradient boosting & learning\_rate $\in\{0.03,0.1,0.3\}$ $\times$ max\_depth $\in\{2,3,5\}$ $\times$ n\_estimators $1..500$ (staged) \\\bottomrule
+\end{tabular}\end{table}
+\input{tables/q3_search_space.tex}
+\input{tables/environment.tex}
+
+% ===========================================================================
+\section{Results and interpretation}
+% ===========================================================================
+\subsection{Question 2 -- Classification}
+\fig{q2_tuning}{Q2b: validation macro-F1 over the two tuned hyper-parameters of each model.}
+\input{tables/q2_grid_logreg.tex}
+\input{tables/q2_grid_knn.tex}
+\input{tables/q2_grid_nb.tex}
+\input{tables/q2_final_val.tex}
+\input{tables/q2_perclass_val.tex}
+\fig{q2_confusion}{Q2c: validation confusion matrices (counts and row-normalised rates).}
+\fig{q2_roc_pr}{Q2c: ROC and precision--recall curves on validation.}
+
+\interp{Q2b/c: compare the models; explain which metric is most useful for this dataset (accuracy vs.\ macro-F1 vs.\
+PR-AUC given 24\% positives) and why; relate differences to model assumptions (NB independence, linear decision
+boundary, local neighbourhoods) and representation (Gaussian vs.\ Categorical NB).}
+
+\paragraph{Class imbalance (Q2d).}
+\input{tables/q2_imbalance.tex}
+\fig[0.6\linewidth]{q2_threshold}{Validation metrics of the selected LogReg as a function of the decision threshold.}
+
+\interp{Q2d: use class-wise errors (FP/FN, per-class recall) to discuss whether aggregate accuracy conceals
+failures (compare the dummy's accuracy), and the effect of class weights / oversampling / threshold.}
+
+\subsection{Question 3 -- Regression}
+\input{tables/q3_audit.tex}
+\input{tables/q3_corr_pairs.tex}
+\fig{q3_audit}{Q3a: target distribution (censored at 5.0), heavy-tailed predictors and correlation matrix.}
+\input{tables/q3_split.tex}
+\input{tables/q3_val_results.tex}
+
+\interp{Q3a/b: audit findings (no missing values, censored target, correlated pairs, outliers in AveOccup/AveRooms);
+compare the models on validation.}
+
+\fig{q3_complexity}{Q3c: training vs.\ validation RMSE as a function of polynomial degree (log scale), tree depth, and training-set size.}
+\input{tables/q3_poly_degree.tex}
+
+\interp{Q3c: explain under- and over-fitting with the bias--variance framework using the three curves.}
+
+\fig{q3_regularisation}{Q3d: 5-fold CV RMSE vs.\ $\alpha$, Ridge and Lasso coefficient paths (standardised features).}
+\input{tables/q3_coefficients.tex}
+\input{tables/q3_coef_stability.tex}
+
+\interp{Q3d: discuss shrinkage (Ridge) vs.\ sparsity (Lasso), the CV-selected $\alpha$ values, and the effect of the
+correlated pairs AveRooms/AveBedrms and Latitude/Longitude on coefficient sign/stability.}
+
+\fig{q3_residuals}{Q3e: predicted vs.\ actual and residual vs.\ predicted on validation, for OLS and the best model.}
+\input{tables/q3_residual_groups.tex}
+\input{tables/q3_top_residuals.tex}
+
+\interp{Q3e: interpret MAE/RMSE/$R^2$ in USD; investigate at least five of the large residuals; explain what the
+residual patterns (censoring at 5.0, heteroscedasticity, location effects) suggest.}
+
+\input{tables/q3_test_results.tex}
+
+\subsection{Question 4 -- Trees, bagging and boosting}
+\input{tables/q4_dt_criterion.tex}
+\fig{q4_dt_tuning}{Q4b: decision-tree complexity controls (train dashed vs.\ validation).}
+\fig{q4_small_tree}{Q4b: a depth-3 tree for interpretation (ordinal codes; decoded paths in Table~\ref{tab:q4_tree_paths}).}
+\input{tables/q4_tree_paths.tex}
+
+\interp{Q4b: compare Gini vs.\ entropy; interpret at least three decision paths.}
+
+\fig{q4_rf}{Q4c: Random forest, train (dashed) vs.\ validation macro-F1.}
+\input{tables/q4_rf_grid.tex}
+\input{tables/q4_rf_train_val.tex}
+\input{tables/q4_rf_correlation.tex}
+
+\interp{Q4c: explain how bagging and random feature subsets reduce variance and tree correlation (use
+Table~\ref{tab:q4_rf_correlation}).}
+
+\fig{q4_boosting}{Q4d: boosting performance against the number of estimators for several learning rates.}
+\input{tables/q4_boosting_grid.tex}
+
+\interp{Q4d: sequential error correction (boosting) vs.\ independent bagged learners; role of learning rate and
+number of estimators.}
+
+\input{tables/q4_comparison.tex}
+\fig{q4_importance}{Q4e: built-in (MDI) vs.\ permutation importance on validation.}
+\input{tables/q4_importance.tex}
+\input{tables/q4_importance_noise.tex}
+\input{tables/q4_importance_redundancy.tex}
+
+\interp{Q4e: compare macro-F1, accuracy, training and inference time; explain at least two cases where feature
+importance can be misleading (high-cardinality / continuous noise features in MDI; shared importance of redundant
+features).}
+
+% ===========================================================================
+\section{Error analysis, robustness, uncertainty and limitations}
+% ===========================================================================
+\subsection{Q2e -- Error analysis on validation}
+\input{tables/q2_error_types.tex}
+\input{tables/q2_error_cases.tex}
+\input{tables/q2_error_profile.tex}
+
+\interp{Q2e: categorise the error patterns of the (at least ten) listed examples, connect them to input
+characteristics (e.g.\ married/high-education people earning $\le$50K, unmarried earners with capital gains), and
+propose concrete improvements -- without looking at test labels.}
+
+\subsection{Q5a -- Cross-validation of frozen candidates}
+\input{tables/q5_cv.tex}
+\fig[0.7\linewidth]{q5_cv}{Q5a: per-fold macro-F1 of the frozen candidates (5-fold CV on train+validation).}
+
+\subsection{Q5b -- Robustness}
+\input{tables/q5_robustness.tex}
+\fig{q5_robustness}{Q5b: validation macro-F1 against corruption severity (identical perturbations for all models).}
+
+\subsection{Q5c -- Paired bootstrap}
+\input{tables/q5_bootstrap.tex}
+\fig{q5_bootstrap}{Q5c: bootstrap distributions of macro-F1 differences on validation (dashed: 95\% percentile interval).}
+
+\interp{Q5a--c: compare mean and fold variation; describe the robustness ranking; state what the bootstrap CI
+permits and does not permit you to conclude (sampling unit = example, 10{,}000 resamples; uncertainty from the
+training set and hyper-parameter search is not covered; overlapping CIs vs.\ paired CI).}
+
+% ===========================================================================
+\section{Final model-selection rationale and test-set evaluation}\label{sec:final}
+% ===========================================================================
+\input{tables/q5_mcda.tex}
+\fig[0.7\linewidth]{q5_mcda}{Q5d: weighted contributions of each criterion (default weights).}
+\input{tables/q5_sensitivity.tex}
+\input{tables/q5_dirichlet.tex}
+
+\interp{Q5d: justify the weights and the ordinal interpretability/simplicity scores (set in
+\texttt{src/q5\_selection.py}); explain whether the chosen model changes when weights vary.}
+
+The hyper-parameters, weights and selection rule were frozen in \texttt{results/artifacts/frozen.json} before the
+test labels were read. All frozen candidates were refitted on train+validation and evaluated once:
+\input{tables/q5_test.tex}
+\fig[0.7\linewidth]{q5_test_confusion}{Q5e: test confusion matrices of the selected model and of Logistic Regression.}
+
+\interp{Q5e: report the selected model and its test metrics; compare with validation/CV estimates; discuss the
+limitations and threats to validity of the whole study (single split, selection on one validation set, census data
+from 1994, sensitive attributes and fairness, threshold fixed at 0.5, censoring in California target, \ldots).}
+
+% ===========================================================================
+\section{LLM Usage Disclosure}
+% ===========================================================================
+\interp{Write this section truthfully in your own words. It must name the tool, describe what it was used for and
+list the prompts. Facts you need: the assistant used was Claude (Anthropic), running in the Claude Code desktop
+application. Prompt (translated from Turkish): ``Do this from start to finish. You have no restrictions. Choose
+whatever datasets you like.'' The assistant chose the datasets, wrote all Python code in \texttt{src/}, set up the
+Python environment, ran the experiments, and produced this \LaTeX{} skeleton including automatically generated tables and
+figures. All numbers in the tables are produced by executing the code; none were typed by hand. The interpretation
+sections were left for the student. Note that the exam allows LLM use \emph{solely} for coding, debugging and
+environment setup -- describe accurately which design decisions you reviewed and adopted as your own.}
+
+% ===========================================================================
+\section{References and reproducibility appendix}
+% ===========================================================================
+\begin{thebibliography}{9}
+\bibitem{adult} B.~Becker and R.~Kohavi. \emph{Adult} [dataset]. UCI Machine Learning Repository, 1996. \url{https://doi.org/10.24432/C5XW20}. Retrieved via OpenML (\texttt{adult}, version 2).
+\bibitem{california} R.~K.~Pace and R.~Barry. Sparse spatial autoregressions. \emph{Statistics \& Probability Letters}, 33(3):291--297, 1997.
+\bibitem{sklearn} F.~Pedregosa et al. Scikit-learn: Machine learning in Python. \emph{JMLR}, 12:2825--2830, 2011.
+\bibitem{esl} T.~Hastie, R.~Tibshirani and J.~Friedman. \emph{The Elements of Statistical Learning}, 2nd ed. Springer, 2009.
+\bibitem{breiman} L.~Breiman. Random forests. \emph{Machine Learning}, 45(1):5--32, 2001.
+\bibitem{friedman} J.~H.~Friedman. Greedy function approximation: a gradient boosting machine. \emph{Annals of Statistics}, 29(5):1189--1232, 2001.
+\bibitem{adaboost} Y.~Freund and R.~E.~Schapire. A decision-theoretic generalization of on-line learning and an application to boosting. \emph{JCSS}, 55(1):119--139, 1997.
+\bibitem{efron} B.~Efron and R.~J.~Tibshirani. \emph{An Introduction to the Bootstrap}. Chapman \& Hall, 1993.
+\bibitem{strobl} C.~Strobl, A.-L.~Boulesteix, A.~Zeileis and T.~Hothorn. Bias in random forest variable importance measures. \emph{BMC Bioinformatics}, 8:25, 2007.
+\end{thebibliography}
+
+\paragraph{Reproduction.} Repository: \url{https://github.com/Xerkara/CENG463_Midterm}.
+\begin{verbatim}
+python -m venv .venv
+.venv\Scripts\activate            # Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+python src/run_all.py             # all questions, then copies figures/tables into report/
+python src/run_all.py q4_trees_ensembles   # a single question
+\end{verbatim}
+Datasets are downloaded automatically on first run (OpenML \texttt{adult} v2; scikit-learn California Housing) and
+cached in \texttt{data/}. Every table in this report is generated by the scripts into \texttt{results/tables/} (CSV
+and \LaTeX) and every figure into \texttt{results/figures/}. A Colab notebook (\texttt{CENG463\_Midterm\_Colab.ipynb})
+runs the same scripts. Frozen configurations: \texttt{results/artifacts/frozen.json}; tuned parameters:
+\texttt{q2\_best\_params.json}, \texttt{q3\_best\_params.json}, \texttt{q4\_best\_params.json}.
+
+\end{document}

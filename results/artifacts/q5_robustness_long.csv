@@ -1,0 +1,64 @@
+scenario,severity,model,macro_f1
+gaussian noise on numeric (x train std),0.0,LogReg,0.7745423638576068
+gaussian noise on numeric (x train std),0.0,NaiveBayes,0.7725080145619454
+gaussian noise on numeric (x train std),0.0,kNN,0.7849250915244936
+gaussian noise on numeric (x train std),0.0,DecisionTree,0.8012960271791081
+gaussian noise on numeric (x train std),0.0,RandomForest,0.8023096231737028
+gaussian noise on numeric (x train std),0.0,AdaBoost,0.8034774436090226
+gaussian noise on numeric (x train std),0.0,GradBoost,0.8168938125056469
+gaussian noise on numeric (x train std),0.1,LogReg,0.7628816207166996
+gaussian noise on numeric (x train std),0.1,NaiveBayes,0.7772377904136496
+gaussian noise on numeric (x train std),0.1,kNN,0.7697226763218328
+gaussian noise on numeric (x train std),0.1,DecisionTree,0.7870005741562095
+gaussian noise on numeric (x train std),0.1,RandomForest,0.7916508065539363
+gaussian noise on numeric (x train std),0.1,AdaBoost,0.7822594467174997
+gaussian noise on numeric (x train std),0.1,GradBoost,0.7597736220205022
+gaussian noise on numeric (x train std),0.25,LogReg,0.7504475474400286
+gaussian noise on numeric (x train std),0.25,NaiveBayes,0.7723226802980474
+gaussian noise on numeric (x train std),0.25,kNN,0.7615002093643879
+gaussian noise on numeric (x train std),0.25,DecisionTree,0.764294289487498
+gaussian noise on numeric (x train std),0.25,RandomForest,0.7654395959612084
+gaussian noise on numeric (x train std),0.25,AdaBoost,0.7701258424111012
+gaussian noise on numeric (x train std),0.25,GradBoost,0.7261382859089904
+gaussian noise on numeric (x train std),0.5,LogReg,0.7403111945876066
+gaussian noise on numeric (x train std),0.5,NaiveBayes,0.7518271592017368
+gaussian noise on numeric (x train std),0.5,kNN,0.7473863234443265
+gaussian noise on numeric (x train std),0.5,DecisionTree,0.7189575305507896
+gaussian noise on numeric (x train std),0.5,RandomForest,0.7191305948677389
+gaussian noise on numeric (x train std),0.5,AdaBoost,0.734191076994531
+gaussian noise on numeric (x train std),0.5,GradBoost,0.6848898514387942
+gaussian noise on numeric (x train std),1.0,LogReg,0.7171698579179882
+gaussian noise on numeric (x train std),1.0,NaiveBayes,0.7167497054261793
+gaussian noise on numeric (x train std),1.0,kNN,0.7164198606271777
+gaussian noise on numeric (x train std),1.0,DecisionTree,0.6376069851638541
+gaussian noise on numeric (x train std),1.0,RandomForest,0.6382822030038584
+gaussian noise on numeric (x train std),1.0,AdaBoost,0.6662377037656618
+gaussian noise on numeric (x train std),1.0,GradBoost,0.6205835539754725
+MCAR missing-feature rate,0.0,LogReg,0.7745423638576068
+MCAR missing-feature rate,0.0,NaiveBayes,0.7725080145619454
+MCAR missing-feature rate,0.0,kNN,0.7849250915244936
+MCAR missing-feature rate,0.0,DecisionTree,0.8012960271791081
+MCAR missing-feature rate,0.0,RandomForest,0.8023096231737028
+MCAR missing-feature rate,0.0,AdaBoost,0.8034774436090226
+MCAR missing-feature rate,0.0,GradBoost,0.8168938125056469
+MCAR missing-feature rate,0.1,LogReg,0.743146752750478
+MCAR missing-feature rate,0.1,NaiveBayes,0.7559761856277851
+MCAR missing-feature rate,0.1,kNN,0.7717582203988678
+MCAR missing-feature rate,0.1,DecisionTree,0.7764776023245211
+MCAR missing-feature rate,0.1,RandomForest,0.7805370569481238
+MCAR missing-feature rate,0.1,AdaBoost,0.7724218059111405
+MCAR missing-feature rate,0.1,GradBoost,0.7927938959987739
+MCAR missing-feature rate,0.25,LogReg,0.6944757757847752
+MCAR missing-feature rate,0.25,NaiveBayes,0.7290324058700599
+MCAR missing-feature rate,0.25,kNN,0.7461503605904392
+MCAR missing-feature rate,0.25,DecisionTree,0.7366623190589832
+MCAR missing-feature rate,0.25,RandomForest,0.7440731305533081
+MCAR missing-feature rate,0.25,AdaBoost,0.706091465263242
+MCAR missing-feature rate,0.25,GradBoost,0.7370655518658178
+MCAR missing-feature rate,0.5,LogReg,0.5980873068330924
+MCAR missing-feature rate,0.5,NaiveBayes,0.6664821004996958
+MCAR missing-feature rate,0.5,kNN,0.6667409091622839
+MCAR missing-feature rate,0.5,DecisionTree,0.6727564701637457
+MCAR missing-feature rate,0.5,RandomForest,0.6687377285221868
+MCAR missing-feature rate,0.5,AdaBoost,0.5944774277083622
+MCAR missing-feature rate,0.5,GradBoost,0.6404822798684692

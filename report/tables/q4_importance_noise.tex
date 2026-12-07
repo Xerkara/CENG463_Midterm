@@ -1,0 +1,28 @@
+\begin{table}[H]
+\centering
+\small
+\caption{Random forest refitted with two pure-noise columns (continuous, and 100-level integer). MDI rank vs. permutation rank.}
+\label{tab:q4_importance_noise}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lrrrr}
+\toprule
+feature & MDI & MDI rank & perm. importance (val) & perm. rank \\
+\midrule
+relationship & 0.1852 & 1.0000 & 0.0689 & 1.0000 \\
+capital-gain & 0.1620 & 2.0000 & 0.0635 & 3.0000 \\
+education-num & 0.1486 & 3.0000 & 0.0668 & 2.0000 \\
+age & 0.0854 & 4.0000 & 0.0316 & 4.0000 \\
+marital-status & 0.0791 & 5.0000 & 0.0159 & 8.0000 \\
+noise\_continuous & 0.0755 & 6.0000 & 0.0001 & 12.0000 \\
+noise\_cat\_100 & 0.0628 & 7.0000 & 0.0007 & 11.0000 \\
+hours-per-week & 0.0604 & 8.0000 & 0.0202 & 6.0000 \\
+capital-loss & 0.0478 & 9.0000 & 0.0214 & 5.0000 \\
+occupation & 0.0454 & 10.0000 & 0.0190 & 7.0000 \\
+workclass & 0.0241 & 11.0000 & 0.0042 & 9.0000 \\
+native-country & 0.0114 & 12.0000 & 0.0001 & 13.0000 \\
+race & 0.0079 & 13.0000 & -0.0010 & 14.0000 \\
+sex & 0.0045 & 14.0000 & 0.0013 & 10.0000 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

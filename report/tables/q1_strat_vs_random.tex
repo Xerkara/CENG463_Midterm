@@ -1,0 +1,20 @@
+\begin{table}[H]
+\centering
+\small
+\caption{Class-proportion deviation (percentage points) from the overall positive rate (23.94\%) over 500 repeated 60/20/20 splits, for the full data and for two sub-sampled sizes. The last column tracks a rare covariate level that stratification on $y$ does not control.}
+\label{tab:q1_strat_vs_random}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{rlrrrr}
+\toprule
+n\_rows & sampling & mean |dev| test pos-rate (pp) & 95th pct |dev| test (pp) & max |dev| any partition (pp) & mean |dev| covariate 'Germany' share in test (pp) \\
+\midrule
+48790 & random & 0.316 & 0.787 & 1.283 & 0.049 \\
+48790 & stratified & 0.002 & 0.002 & 0.002 & 0.048 \\
+2000 & random & 1.596 & 3.815 & 6.559 & 0.273 \\
+2000 & stratified & 0.059 & 0.059 & 0.059 & 0.275 \\
+200 & random & 4.603 & 11.441 & 18.559 & 0.696 \\
+200 & stratified & 1.059 & 1.059 & 1.441 & 0.760 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

@@ -1,0 +1,23 @@
+\begin{table}[H]
+\centering
+\small
+\caption{Random forest: validation macro-F1 over depth, max\_features and number of trees.}
+\label{tab:q4_rf_grid}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{llrrrr}
+\toprule
+max\_depth & max\_features & 50 & 100 & 200 & 400 \\
+\midrule
+8.0000 & 0.5 & 0.7808 & 0.7820 & 0.7827 & 0.7829 \\
+8.0000 & 1.0 & 0.7830 & 0.7830 & 0.7837 & 0.7842 \\
+8.0000 & sqrt & 0.7805 & 0.7811 & 0.7810 & 0.7800 \\
+16.0000 & 0.5 & 0.8017 & 0.8023 & 0.8017 & 0.8019 \\
+16.0000 & 1.0 & 0.8021 & 0.7999 & 0.8004 & 0.8004 \\
+16.0000 & sqrt & 0.8009 & 0.8022 & 0.8007 & 0.8008 \\
+None & 0.5 & 0.7877 & 0.7874 & 0.7887 & 0.7903 \\
+None & 1.0 & 0.7855 & 0.7837 & 0.7857 & 0.7859 \\
+None & sqrt & 0.7863 & 0.7863 & 0.7881 & 0.7902 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

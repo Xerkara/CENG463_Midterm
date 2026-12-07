@@ -1,0 +1,9 @@
+leaf,rule,n_train,P(>50K),predicted
+3,relationship in {Husband} AND education-num <= 11.5 AND capital-gain <= 5095.5,7574,0.29007129654079744,<=50K
+4,relationship in {Husband} AND education-num <= 11.5 AND capital-gain > 5095.5,371,0.9757412398921833,>50K
+6,relationship in {Husband} AND education-num > 11.5 AND capital-gain <= 5095.5,3287,0.654700334651658,>50K
+7,relationship in {Husband} AND education-num > 11.5 AND capital-gain > 5095.5,593,0.9966273187183811,>50K
+10,"relationship in {Not-in-family, Other-relative, Own-child, Unmarried, Wife} AND capital-gain <= 7073.5 AND relationship in {Husband, Not-in-family, Other-relative, Own-child, Unmarried}",15761,0.04828373834147579,<=50K
+11,"relationship in {Not-in-family, Other-relative, Own-child, Unmarried, Wife} AND capital-gain <= 7073.5 AND relationship in {Wife}",1306,0.44027565084226644,<=50K
+13,"relationship in {Not-in-family, Other-relative, Own-child, Unmarried, Wife} AND capital-gain > 7073.5 AND education-num <= 9.5",68,0.8970588235294118,>50K
+14,"relationship in {Not-in-family, Other-relative, Own-child, Unmarried, Wife} AND capital-gain > 7073.5 AND education-num > 9.5",314,0.9872611464968153,>50K

@@ -1,0 +1,16 @@
+{
+  "Dummy": {},
+  "LogReg": {
+    "C": 10,
+    "class_weight": null
+  },
+  "NaiveBayes": {
+    "representation": "categorical",
+    "n_bins": 20,
+    "alpha": 0.01
+  },
+  "kNN": {
+    "n_neighbors": 31,
+    "weights": "uniform"
+  }
+}

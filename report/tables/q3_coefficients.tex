@@ -1,0 +1,22 @@
+\begin{table}[H]
+\centering
+\small
+\caption{Standardised coefficients (training partition).}
+\label{tab:q3_coefficients}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lrrrrr}
+\toprule
+feature & OLS & Ridge (CV, a=0.0631) & Ridge (a=1000) & Lasso (CV, a=0.00072) & Lasso (a=0.05) \\
+\midrule
+MedInc & 0.8515 & 0.8515 & 0.7603 & 0.8478 & 0.7447 \\
+HouseAge & 0.1221 & 0.1221 & 0.1582 & 0.1227 & 0.1418 \\
+AveRooms & -0.2907 & -0.2907 & -0.1047 & -0.2812 & -0.0000 \\
+AveBedrms & 0.3436 & 0.3436 & 0.1345 & 0.3340 & 0.0000 \\
+Population & -0.0059 & -0.0059 & 0.0076 & -0.0049 & 0.0000 \\
+AveOccup & -0.0429 & -0.0429 & -0.0395 & -0.0422 & -0.0000 \\
+Latitude & -0.8885 & -0.8884 & -0.4461 & -0.8803 & -0.2399 \\
+Longitude & -0.8594 & -0.8593 & -0.4083 & -0.8508 & -0.1972 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

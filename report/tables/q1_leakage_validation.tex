@@ -1,0 +1,18 @@
+\begin{table}[H]
+\centering
+\small
+\caption{Reality check: the same procedures refitted on the training partition and scored once on the validation partition.}
+\label{tab:q1_leakage_validation}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lr}
+\toprule
+procedure & validation macro-F1 \\
+\midrule
+D1 valid & 0.7734 \\
+D1 invalid & 0.7734 \\
+D3 valid & 0.7126 \\
+D3 invalid & 0.6929 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

@@ -1,0 +1,30 @@
+\begin{table}[H]
+\centering
+\small
+\caption{Sixteen misclassified validation examples of the finalized candidate (kNN); 6 most confident and 2 borderline cases per error type.}
+\label{tab:q2_error_cases}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{rllrrrllllrrrl}
+\toprule
+row\_id & type & confidence & P(>50K) & age & education-num & marital-status & occupation & relationship & sex & capital-gain & capital-loss & hours-per-week & workclass \\
+\midrule
+23218 & FN & confident & 0.000 & 60 & 10 & Divorced & -- & Not-in-family & Female & 0 & 0 & 40 & -- \\
+32536 & FN & confident & 0.000 & 34 & 10 & Divorced & Prof-specialty & Not-in-family & Male & 0 & 0 & 40 & Private \\
+39601 & FN & confident & 0.000 & 24 & 10 & Never-married & Prof-specialty & Not-in-family & Male & 0 & 0 & 30 & Self-emp-not-inc \\
+45627 & FN & confident & 0.000 & 56 & 5 & Divorced & Craft-repair & Not-in-family & Female & 0 & 0 & 40 & Private \\
+37804 & FN & confident & 0.000 & 29 & 13 & Never-married & Exec-managerial & Not-in-family & Female & 0 & 0 & 45 & Private \\
+19661 & FN & confident & 0.000 & 51 & 9 & Married-spouse-absent & -- & Not-in-family & Male & 0 & 0 & 20 & -- \\
+24663 & FN & borderline & 0.258 & 41 & 9 & Married-civ-spouse & Exec-managerial & Husband & Male & 0 & 0 & 40 & Self-emp-not-inc \\
+15974 & FN & borderline & 0.419 & 35 & 11 & Married-civ-spouse & Adm-clerical & Husband & Male & 0 & 0 & 44 & Private \\
+518 & FP & confident & 0.968 & 41 & 16 & Married-civ-spouse & Prof-specialty & Husband & Male & 0 & 2051 & 60 & Private \\
+45664 & FP & confident & 0.968 & 64 & 15 & Married-civ-spouse & Exec-managerial & Husband & Male & 0 & 0 & 60 & Private \\
+35564 & FP & confident & 0.935 & 37 & 12 & Married-civ-spouse & Prof-specialty & Husband & Male & 0 & 1740 & 45 & Private \\
+6705 & FP & confident & 0.935 & 67 & 14 & Married-civ-spouse & Prof-specialty & Husband & Male & 0 & 2457 & 40 & Private \\
+8310 & FP & confident & 0.935 & 33 & 13 & Married-civ-spouse & Exec-managerial & Husband & Male & 0 & 0 & 50 & Private \\
+33738 & FP & confident & 0.935 & 61 & 16 & Married-civ-spouse & Exec-managerial & Husband & Male & 4064 & 0 & 40 & Local-gov \\
+9465 & FP & borderline & 0.516 & 31 & 10 & Separated & Sales & Not-in-family & Male & 2174 & 0 & 52 & Private \\
+32418 & FP & borderline & 0.516 & 55 & 9 & Married-civ-spouse & Transport-moving & Husband & Male & 0 & 0 & 32 & Private \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

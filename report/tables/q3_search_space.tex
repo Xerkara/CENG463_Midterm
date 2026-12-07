@@ -1,0 +1,21 @@
+\begin{table}[H]
+\centering
+\small
+\caption{Regression search spaces and selected values.}
+\label{tab:q3_search_space}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lp{6.5cm}p{5cm}}
+\toprule
+model & search space (5-fold CV on train, RMSE) & selected \\
+\midrule
+Dummy (mean) & -- & -- \\
+OLS & -- & -- \\
+Ridge & alpha in logspace(-3,4,36) & \{'model\_\_alpha': np.float64(0.06309573444801933)\} \\
+Lasso & alpha in logspace(-5,0,36) & \{'model\_\_alpha': np.float64(0.0007196856730011514)\} \\
+Poly2+Ridge & degree 2; alpha in logspace(-3,4,36) & \{'model\_\_alpha': np.float64(39.81071705534978)\} \\
+DecisionTree & max\_depth \{4,6,8,10,12,15,None\} x min\_samples\_leaf \{1,5,20,50\} & \{'model\_\_max\_depth': 15, 'model\_\_min\_samples\_leaf': 20\} \\
+RandomForest & 300 trees; max\_features \{0.33,0.5,1.0\} x min\_samples\_leaf \{1,3,10\} & \{'model\_\_max\_features': 0.33, 'model\_\_min\_samples\_leaf': 1\} \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

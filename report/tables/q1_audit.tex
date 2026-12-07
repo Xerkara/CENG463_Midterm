@@ -1,0 +1,29 @@
+\begin{table}[H]
+\centering
+\small
+\caption{Dataset audit table for UCI Adult (raw, $n=48842$, 52 exact duplicate rows).}
+\label{tab:q1_audit}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{llrrrrrrrp{5.2cm}}
+\toprule
+column & type & missing & missing\_\% & n\_unique & min & median & max & skew & note \\
+\midrule
+age & numeric & 0 & 0.00 & 74 & 17.00 & 37.00 & 90.00 & 0.56 & 55 rows = 90 (top-code) \\
+workclass & categorical & 2799 & 5.73 & 8 & -- & -- & -- & -- &  \\
+fnlwgt & numeric & 0 & 0.00 & 28523 & 12285.00 & 178144.50 & 1490400.00 & 1.44 & census sampling weight, not an attribute of the person; dropped \\
+education & categorical & 0 & 0.00 & 16 & -- & -- & -- & -- & 1:1 with education-num (redundant); dropped \\
+education-num & numeric & 0 & 0.00 & 16 & 1.00 & 10.00 & 16.00 & -0.32 &  \\
+marital-status & categorical & 0 & 0.00 & 7 & -- & -- & -- & -- &  \\
+occupation & categorical & 2809 & 5.75 & 14 & -- & -- & -- & -- &  \\
+relationship & categorical & 0 & 0.00 & 6 & -- & -- & -- & -- & Husband/Wife level nearly determines sex (redundancy) \\
+race & categorical & 0 & 0.00 & 5 & -- & -- & -- & -- &  \\
+sex & categorical & 0 & 0.00 & 2 & -- & -- & -- & -- &  \\
+capital-gain & numeric & 0 & 0.00 & 123 & 0.00 & 0.00 & 99999.00 & 11.89 & 244 rows = 99999 (top-code); 91.7\% zeros \\
+capital-loss & numeric & 0 & 0.00 & 99 & 0.00 & 0.00 & 4356.00 & 4.57 & 95.3\% zeros \\
+hours-per-week & numeric & 0 & 0.00 & 96 & 1.00 & 40.00 & 99.00 & 0.24 & 137 rows = 99 (cap) \\
+native-country & categorical & 857 & 1.75 & 41 & -- & -- & -- & -- & high cardinality, very rare levels -> grouped as infrequent \\
+class & categorical & 0 & 0.00 & 2 & -- & -- & -- & -- & target; imbalanced \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

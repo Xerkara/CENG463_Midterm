@@ -1,0 +1,67 @@
+{
+  "frozen_at": "2026-12-07T23:16:05",
+  "configs": {
+    "LogReg": {
+      "C": 10,
+      "class_weight": null
+    },
+    "NaiveBayes": {
+      "representation": "categorical",
+      "n_bins": 20,
+      "alpha": 0.01
+    },
+    "kNN": {
+      "n_neighbors": 31,
+      "weights": "uniform"
+    },
+    "DecisionTree": {
+      "criterion": "gini",
+      "max_depth": null,
+      "min_samples_leaf": 1,
+      "ccp_alpha": 0.0001
+    },
+    "RandomForest": {
+      "n_estimators": 100,
+      "max_depth": 16,
+      "max_features": 0.5
+    },
+    "AdaBoost": {
+      "n_estimators": 469,
+      "learning_rate": 1.5
+    },
+    "GradBoost": {
+      "n_estimators": 58,
+      "learning_rate": 0.3,
+      "max_depth": 5
+    }
+  },
+  "weights": {
+    "performance": 0.4,
+    "robustness": 0.2,
+    "interpretability": 0.15,
+    "cost": 0.15,
+    "simplicity": 0.1
+  },
+  "interpretability": {
+    "LogReg": 0.9,
+    "NaiveBayes": 0.8,
+    "DecisionTree": 0.6,
+    "kNN": 0.4,
+    "AdaBoost": 0.35,
+    "RandomForest": 0.25,
+    "GradBoost": 0.25
+  },
+  "simplicity": {
+    "LogReg": 0.9,
+    "NaiveBayes": 0.9,
+    "DecisionTree": 0.9,
+    "kNN": 0.8,
+    "RandomForest": 0.7,
+    "AdaBoost": 0.6,
+    "GradBoost": 0.5
+  },
+  "rule": "argmax of weighted min-max normalised criteria (default weights); ties -> higher CV macro-F1",
+  "selected": "DecisionTree",
+  "threshold": 0.5,
+  "refit_on": "train+validation"
+}

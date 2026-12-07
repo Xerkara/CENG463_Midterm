@@ -1,0 +1,19 @@
+\begin{table}[H]
+\centering
+\small
+\caption{Transformations applied per model family. All transformers are fitted on training data only (inside each CV training fold).}
+\label{tab:q1_transform_by_family}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{p{2.6cm}p{1.6cm}p{2.6cm}p{3.6cm}p{3.6cm}}
+\toprule
+model family & numeric imputation & numeric transform & categorical encoding & scaling relevant? \\
+\midrule
+Logistic Regression & median & z-score (+log1p money cols) & one-hot, 'Missing' level, infrequent<20 & yes: penalty and gradient scale-sensitive \\
+k-NN & median & z-score (+log1p money cols) & one-hot, 'Missing' level, infrequent<20 & yes: distances scale-sensitive \\
+Gaussian NB & median & z-score & one-hot & not needed (per-feature Gaussians) but harmless \\
+Categorical NB & median & quantile binning & ordinal codes, unknown->own code & binning replaces scaling \\
+Tree / RF / AdaBoost / GB & median & none & ordinal codes, unknown->-1 & no: splits are scale-invariant \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

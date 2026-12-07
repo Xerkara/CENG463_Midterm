@@ -1,0 +1,17 @@
+\begin{table}[H]
+\centering
+\small
+\caption{Random forest: mean train vs validation macro-F1 by max\_depth (averaged over the other settings).}
+\label{tab:q4_rf_train_val}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lrrr}
+\toprule
+max\_depth & train\_macro\_f1 & val\_macro\_f1 & gap \\
+\midrule
+8.0000 & 0.7922 & 0.7821 & 0.0102 \\
+16.0000 & 0.8840 & 0.8013 & 0.0828 \\
+None & 0.9692 & 0.7871 & 0.1820 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

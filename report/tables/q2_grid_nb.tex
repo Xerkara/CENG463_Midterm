@@ -1,0 +1,37 @@
+\begin{table}[H]
+\centering
+\small
+\caption{Naive Bayes: representation (Gaussian on one-hot+scaled vs. Categorical on quantile-binned) and smoothing; validation metrics.}
+\label{tab:q2_grid_nb}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lrrr}
+\toprule
+setting & accuracy & macro\_f1 & roc\_auc \\
+\midrule
+representation=gaussian, var\_smoothing=1e-09 & 0.6499 & 0.6329 & 0.8447 \\
+representation=gaussian, var\_smoothing=1e-07 & 0.6662 & 0.6464 & 0.8456 \\
+representation=gaussian, var\_smoothing=1e-05 & 0.6817 & 0.6594 & 0.8463 \\
+representation=gaussian, var\_smoothing=0.001 & 0.7344 & 0.7031 & 0.8523 \\
+representation=gaussian, var\_smoothing=0.1 & 0.7444 & 0.7130 & 0.8796 \\
+representation=categorical, n\_bins=5, alpha=0.01 & 0.8000 & 0.7519 & 0.8741 \\
+representation=categorical, n\_bins=5, alpha=0.1 & 0.7997 & 0.7516 & 0.8743 \\
+representation=categorical, n\_bins=5, alpha=0.5 & 0.7991 & 0.7510 & 0.8744 \\
+representation=categorical, n\_bins=5, alpha=1.0 & 0.7989 & 0.7508 & 0.8744 \\
+representation=categorical, n\_bins=5, alpha=2.0 & 0.7990 & 0.7510 & 0.8744 \\
+representation=categorical, n\_bins=5, alpha=5.0 & 0.7980 & 0.7501 & 0.8742 \\
+representation=categorical, n\_bins=10, alpha=0.01 & 0.8012 & 0.7534 & 0.8746 \\
+representation=categorical, n\_bins=10, alpha=0.1 & 0.8010 & 0.7532 & 0.8748 \\
+representation=categorical, n\_bins=10, alpha=0.5 & 0.8009 & 0.7531 & 0.8749 \\
+representation=categorical, n\_bins=10, alpha=1.0 & 0.8006 & 0.7528 & 0.8749 \\
+representation=categorical, n\_bins=10, alpha=2.0 & 0.8008 & 0.7532 & 0.8749 \\
+representation=categorical, n\_bins=10, alpha=5.0 & 0.8005 & 0.7528 & 0.8747 \\
+representation=categorical, n\_bins=20, alpha=0.01 & 0.8168 & 0.7725 & 0.8924 \\
+representation=categorical, n\_bins=20, alpha=0.1 & 0.8166 & 0.7723 & 0.8927 \\
+representation=categorical, n\_bins=20, alpha=0.5 & 0.8166 & 0.7723 & 0.8928 \\
+representation=categorical, n\_bins=20, alpha=1.0 & 0.8164 & 0.7721 & 0.8928 \\
+representation=categorical, n\_bins=20, alpha=2.0 & 0.8162 & 0.7718 & 0.8928 \\
+representation=categorical, n\_bins=20, alpha=5.0 & 0.8159 & 0.7717 & 0.8926 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

@@ -1,0 +1,21 @@
+\begin{table}[H]
+\centering
+\small
+\caption{Frozen regressors refitted on train+validation and evaluated once on the regression test set (selected by validation RMSE: RandomForest).}
+\label{tab:q3_test_results}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lrrrrr}
+\toprule
+model & MAE & RMSE & R2 & MAE (USD) & RMSE (USD) \\
+\midrule
+Dummy (mean) & 0.909 & 1.148 & -0.000 & 90884.467 & 114755.977 \\
+OLS & 0.532 & 0.743 & 0.581 & 53154.827 & 74258.835 \\
+Ridge & 0.532 & 0.743 & 0.581 & 53154.796 & 74258.706 \\
+Lasso & 0.532 & 0.742 & 0.582 & 53156.743 & 74198.089 \\
+Poly2+Ridge & 0.508 & 0.868 & 0.428 & 50770.293 & 86814.672 \\
+DecisionTree & 0.412 & 0.624 & 0.704 & 41213.747 & 62392.238 \\
+RandomForest & 0.327 & 0.497 & 0.813 & 32701.566 & 49669.979 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

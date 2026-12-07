@@ -1,0 +1,4 @@
+representation,n_output_features,NaN after transform (val)
+linear / k-NN / GaussianNB (one-hot + scaled),81,0
+"tree models (ordinal, unscaled)",12,0
+CategoricalNB (binned + ordinal),12,0

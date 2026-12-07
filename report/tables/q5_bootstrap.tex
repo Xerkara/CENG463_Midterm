@@ -1,0 +1,20 @@
+\begin{table}[H]
+\centering
+\small
+\caption{Paired bootstrap of the macro-F1 difference: sampling unit = individual example, 10000 resamples, percentile 95\% CI; both models are scored on the same resampled indices.}
+\label{tab:q5_bootstrap}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{llp{3cm}rrrrrr}
+\toprule
+A & B & predictions & n (sampling units) & observed diff (A-B) & 95\% CI low & 95\% CI high & P*(diff<=0) & disagreements \\
+\midrule
+GradBoost & RandomForest & validation (models fit on train) & 9758 & 0.0146 & 0.0085 & 0.0205 & 0.0000 & 410 \\
+GradBoost & RandomForest & OOF on train+val (5-fold) & 39032 & 0.0144 & 0.0114 & 0.0173 & 0.0000 & 1602 \\
+GradBoost & LogReg & validation (models fit on train) & 9758 & 0.0424 & 0.0347 & 0.0500 & 0.0000 & 692 \\
+GradBoost & LogReg & OOF on train+val (5-fold) & 39032 & 0.0398 & 0.0361 & 0.0436 & 0.0000 & 2730 \\
+RandomForest & DecisionTree & validation (models fit on train) & 9758 & 0.0010 & -0.0049 & 0.0066 & 0.3613 & 371 \\
+RandomForest & DecisionTree & OOF on train+val (5-fold) & 39032 & 0.0068 & 0.0037 & 0.0098 & 0.0000 & 1672 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

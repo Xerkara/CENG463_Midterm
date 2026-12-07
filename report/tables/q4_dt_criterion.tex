@@ -1,0 +1,16 @@
+\begin{table}[H]
+\centering
+\small
+\caption{Best decision tree per split criterion (grid: max\_depth $\times$ min\_samples\_leaf $\times$ ccp\_alpha, selected on validation macro-F1).}
+\label{tab:q4_dt_criterion}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{llrrrrr}
+\toprule
+criterion & max\_depth & min\_samples\_leaf & ccp\_alpha & n\_leaves & train\_macro\_f1 & val\_macro\_f1 \\
+\midrule
+gini & None & 1 & 0.0001 & 140 & 0.8176 & 0.8013 \\
+entropy & None & 50 & 0.0001 & 167 & 0.8027 & 0.7949 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

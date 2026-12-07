@@ -1,0 +1,24 @@
+\begin{table}[H]
+\centering
+\small
+\caption{Polynomial degree vs. train/validation RMSE.}
+\label{tab:q3_poly_degree}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{rlrr}
+\toprule
+degree & model & train RMSE & val RMSE \\
+\midrule
+1 & OLS & 0.719 & 0.726 \\
+1 & Ridge(alpha=10) & 0.719 & 0.726 \\
+2 & OLS & 0.637 & 0.705 \\
+2 & Ridge(alpha=10) & 0.670 & 0.689 \\
+3 & OLS & 0.578 & 1.328 \\
+3 & Ridge(alpha=10) & 0.641 & 0.679 \\
+4 & OLS & 0.551 & 7.112 \\
+4 & Ridge(alpha=10) & 0.624 & 0.703 \\
+5 & OLS & 0.530 & 34.692 \\
+5 & Ridge(alpha=10) & 0.612 & 0.935 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

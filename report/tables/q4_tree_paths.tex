@@ -1,0 +1,22 @@
+\begin{table}[H]
+\centering
+\small
+\caption{All decision paths of the depth-3 tree (criterion=gini, min\_samples\_leaf=50; validation macro-F1 0.747). Ordinal codes decoded back to category sets.}
+\label{tab:q4_tree_paths}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{rp{9.5cm}rrr}
+\toprule
+leaf & rule & n\_train & P(>50K) & predicted \\
+\midrule
+3 & relationship in \{Husband\} AND education-num <= 11.5 AND capital-gain <= 5095.5 & 7574 & 0.290 & <=50K \\
+4 & relationship in \{Husband\} AND education-num <= 11.5 AND capital-gain > 5095.5 & 371 & 0.976 & >50K \\
+6 & relationship in \{Husband\} AND education-num > 11.5 AND capital-gain <= 5095.5 & 3287 & 0.655 & >50K \\
+7 & relationship in \{Husband\} AND education-num > 11.5 AND capital-gain > 5095.5 & 593 & 0.997 & >50K \\
+10 & relationship in \{Not-in-family, Other-relative, Own-child, Unmarried, Wife\} AND capital-gain <= 7073.5 AND relationship in \{Husband, Not-in-family, Other-relative, Own-child, Unmarried\} & 15761 & 0.048 & <=50K \\
+11 & relationship in \{Not-in-family, Other-relative, Own-child, Unmarried, Wife\} AND capital-gain <= 7073.5 AND relationship in \{Wife\} & 1306 & 0.440 & <=50K \\
+13 & relationship in \{Not-in-family, Other-relative, Own-child, Unmarried, Wife\} AND capital-gain > 7073.5 AND education-num <= 9.5 & 68 & 0.897 & >50K \\
+14 & relationship in \{Not-in-family, Other-relative, Own-child, Unmarried, Wife\} AND capital-gain > 7073.5 AND education-num > 9.5 & 314 & 0.987 & >50K \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

@@ -1,0 +1,19 @@
+\begin{table}[H]
+\centering
+\small
+\caption{Residual summary of RandomForest on validation by group.}
+\label{tab:q3_residual_groups}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lrrr}
+\toprule
+group & n & mean residual & MAE \\
+\midrule
+target capped (>=5.0) & 201 & 0.824 & 0.824 \\
+target < 5.0 & 3927 & -0.038 & 0.315 \\
+pred < 1.5 & 1327 & -0.085 & 0.209 \\
+1.5 <= pred < 3 & 2129 & 0.017 & 0.373 \\
+pred >= 3 & 672 & 0.142 & 0.491 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

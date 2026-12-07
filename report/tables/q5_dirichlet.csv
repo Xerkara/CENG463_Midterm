@@ -1,0 +1,6 @@
+model,"share of 5000 Dirichlet(1,...,1) weight draws"
+NaiveBayes,0.678
+DecisionTree,0.1932
+LogReg,0.088
+GradBoost,0.0374
+RandomForest,0.0034

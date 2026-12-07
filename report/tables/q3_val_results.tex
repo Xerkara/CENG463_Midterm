@@ -1,0 +1,21 @@
+\begin{table}[H]
+\centering
+\small
+\caption{Regression results on the validation partition. MAE/RMSE in target units (USD 100k) and in USD.}
+\label{tab:q3_val_results}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lrrrrrrr}
+\toprule
+model & train RMSE & val MAE & val RMSE & val R2 & val MAE (USD) & val RMSE (USD) & fit\_s \\
+\midrule
+Dummy (mean) & 1.156 & 0.914 & 1.154 & -0.000 & 91361.785 & 115355.714 & 0.001 \\
+OLS & 0.719 & 0.530 & 0.726 & 0.604 & 52956.860 & 72624.445 & 0.024 \\
+Ridge & 0.719 & 0.530 & 0.726 & 0.604 & 52956.831 & 72624.460 & 0.016 \\
+Lasso & 0.719 & 0.530 & 0.726 & 0.604 & 52959.085 & 72624.680 & 0.139 \\
+Poly2+Ridge & 0.679 & 0.499 & 0.688 & 0.644 & 49896.004 & 68798.722 & 0.040 \\
+DecisionTree & 0.511 & 0.423 & 0.630 & 0.702 & 42325.591 & 63012.420 & 0.099 \\
+RandomForest & 0.182 & 0.340 & 0.512 & 0.803 & 33985.010 & 51203.494 & 2.150 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

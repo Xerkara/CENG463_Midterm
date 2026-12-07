@@ -1,0 +1,19 @@
+\begin{table}[H]
+\centering
+\small
+\caption{Tree models and the strongest Q2 classifier on validation (all fitted on train). Times measured on the hardware in Section 4.}
+\label{tab:q4_comparison}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lp{4.2cm}rrrrrr}
+\toprule
+model & params & accuracy & macro\_f1 & roc\_auc & pr\_auc & train time (s) & inference (ms / 1k rows) \\
+\midrule
+DecisionTree & \{'criterion': 'gini', 'max\_depth': None, 'min\_samples\_leaf': 1, 'ccp\_alpha': 0.0001\} & 0.8638 & 0.8013 & 0.9062 & 0.7808 & 0.2962 & 2.9891 \\
+RandomForest & \{'n\_estimators': 100, 'max\_depth': 16, 'max\_features': 0.5\} & 0.8649 & 0.8023 & 0.9169 & 0.8085 & 1.4081 & 12.3299 \\
+AdaBoost & \{'n\_estimators': 469, 'learning\_rate': 1.5\} & 0.8660 & 0.8035 & 0.9184 & 0.8086 & 8.9048 & 57.4583 \\
+GradBoost & \{'n\_estimators': 58, 'learning\_rate': 0.3, 'max\_depth': 5\} & 0.8727 & 0.8169 & 0.9263 & 0.8145 & 3.4511 & 6.0124 \\
+kNN (Q2 reference) & \{'n\_neighbors': 31, 'weights': 'uniform'\} & 0.8486 & 0.7849 & 0.8981 & 0.7382 & 0.4030 & 196.5379 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

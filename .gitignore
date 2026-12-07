@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc
+KOPYA_KAGIDI.md
+TESLIM_ONCESI_YAPILACAKLAR.md
+data/*.csv

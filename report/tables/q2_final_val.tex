@@ -1,0 +1,18 @@
+\begin{table}[H]
+\centering
+\small
+\caption{Selected configuration per family: validation metrics (ROC-AUC/PR-AUC from predicted probabilities; undefined for the constant dummy).}
+\label{tab:q2_final_val}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lp{5.5cm}rrrr}
+\toprule
+model & selected params & accuracy & macro\_f1 & roc\_auc & pr\_auc \\
+\midrule
+Dummy & \{\} & 0.7606 & 0.4320 & -- & -- \\
+LogReg & \{'C': 10, 'class\_weight': None\} & 0.8467 & 0.7745 & 0.8987 & 0.7399 \\
+NaiveBayes & \{'representation': 'categorical', 'n\_bins': 20, 'alpha': 0.01\} & 0.8168 & 0.7725 & 0.8924 & 0.7320 \\
+kNN & \{'n\_neighbors': 31, 'weights': 'uniform'\} & 0.8486 & 0.7849 & 0.8981 & 0.7382 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

@@ -1,0 +1,17 @@
+\begin{table}[H]
+\centering
+\small
+\caption{Output dimensionality of the three leakage-safe preprocessing pipelines (fitted on the training partition, applied to validation).}
+\label{tab:q1_representations}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lrr}
+\toprule
+representation & n\_output\_features & -- after transform (val) \\
+\midrule
+linear / k-NN / GaussianNB (one-hot + scaled) & 81 & 0 \\
+tree models (ordinal, unscaled) & 12 & 0 \\
+CategoricalNB (binned + ordinal) & 12 & 0 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

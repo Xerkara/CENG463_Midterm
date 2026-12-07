@@ -1,0 +1,17 @@
+\begin{table}[H]
+\centering
+\small
+\caption{Positive-class rate conditional on missingness: missingness is informative and is therefore kept as an explicit `Missing' category.}
+\label{tab:q1_missing_vs_target}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lrrr}
+\toprule
+column & missing & P(>50K | missing) & P(>50K | observed) \\
+\midrule
+workclass & 2799 & 0.0947 & 0.2481 \\
+occupation & 2809 & 0.0943 & 0.2481 \\
+native-country & 857 & 0.2567 & 0.2390 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

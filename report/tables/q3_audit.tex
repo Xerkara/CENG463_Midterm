@@ -1,0 +1,23 @@
+\begin{table}[H]
+\centering
+\small
+\caption{California Housing audit ($n=20640$, 0 duplicate rows). Target in USD 100k; 992 rows sit at the censoring cap of 5.0.}
+\label{tab:q3_audit}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+column & missing & min & median & max & skew & IQR outliers (3xIQR) \\
+\midrule
+MedInc & 0 & 0.500 & 3.535 & 15.000 & 1.647 & 140 \\
+HouseAge & 0 & 1.000 & 29.000 & 52.000 & 0.060 & 0 \\
+AveRooms & 0 & 0.846 & 5.229 & 141.909 & 20.698 & 180 \\
+AveBedrms & 0 & 0.333 & 1.049 & 34.067 & 31.317 & 724 \\
+Population & 0 & 3.000 & 1166.000 & 35682.000 & 4.936 & 421 \\
+AveOccup & 0 & 0.692 & 2.818 & 1243.333 & 97.640 & 132 \\
+Latitude & 0 & 32.540 & 34.260 & 41.950 & 0.466 & 0 \\
+Longitude & 0 & -124.350 & -118.490 & -114.310 & -0.298 & 0 \\
+MedHouseVal & 0 & 0.150 & 1.797 & 5.000 & 0.978 & 0 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

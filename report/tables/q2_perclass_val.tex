@@ -1,0 +1,18 @@
+\begin{table}[H]
+\centering
+\small
+\caption{Per-class precision, recall and F1 on validation.}
+\label{tab:q2_perclass_val}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+model & P(<=50K) & R(<=50K) & F1(<=50K) & P(>50K) & R(>50K) & F1(>50K) \\
+\midrule
+Dummy & 0.7606 & 1.0000 & 0.8640 & 0.0000 & 0.0000 & 0.0000 \\
+LogReg & 0.8772 & 0.9285 & 0.9021 & 0.7208 & 0.5869 & 0.6470 \\
+NaiveBayes & 0.9242 & 0.8269 & 0.8728 & 0.5879 & 0.7847 & 0.6722 \\
+kNN & 0.8887 & 0.9157 & 0.9020 & 0.7035 & 0.6357 & 0.6679 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

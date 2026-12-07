@@ -1,0 +1,21 @@
+\begin{table}[H]
+\centering
+\small
+\caption{Multi-criteria selection table: raw criteria, min-max normalised scores (cost inverted) and weighted score with default weights performance=0.4, robustness=0.2, interpretability=0.15, cost=0.15, simplicity=0.1.}
+\label{tab:q5_mcda}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lrrrrrrrrrrr}
+\toprule
+model & performance (CV macro-F1) & robustness (retained F1) & interpretability (ordinal) & cost log10(fit s + infer s/10k rows) & simplicity (ordinal) & norm performance & norm robustness & norm interpretability & norm cost & norm simplicity & norm weighted score \\
+\midrule
+DecisionTree & 0.795 & 0.908 & 0.600 & -0.428 & 0.900 & 0.530 & 0.458 & 0.538 & 0.829 & 1.000 & 0.609 \\
+NaiveBayes & 0.772 & 0.956 & 0.800 & -0.716 & 0.900 & 0.000 & 1.000 & 0.846 & 1.000 & 1.000 & 0.577 \\
+LogReg & 0.777 & 0.923 & 0.900 & 0.004 & 0.900 & 0.114 & 0.631 & 1.000 & 0.573 & 1.000 & 0.508 \\
+RandomForest & 0.802 & 0.909 & 0.250 & 0.168 & 0.700 & 0.681 & 0.473 & 0.000 & 0.475 & 0.500 & 0.488 \\
+GradBoost & 0.816 & 0.868 & 0.250 & 0.505 & 0.500 & 1.000 & 0.000 & 0.000 & 0.275 & 0.000 & 0.441 \\
+kNN & 0.783 & 0.943 & 0.400 & 0.343 & 0.800 & 0.252 & 0.849 & 0.231 & 0.372 & 0.750 & 0.436 \\
+AdaBoost & 0.801 & 0.894 & 0.350 & 0.969 & 0.600 & 0.652 & 0.293 & 0.154 & 0.000 & 0.250 & 0.368 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

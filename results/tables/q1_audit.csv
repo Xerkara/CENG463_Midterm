@@ -1,0 +1,16 @@
+column,type,missing,missing_%,n_unique,min,median,max,skew,note
+age,numeric,0,0.0,74,17.0,37.0,90.0,0.5575803166133169,55 rows = 90 (top-code)
+workclass,categorical,2799,5.7307235575938735,8,,,,,
+fnlwgt,numeric,0,0.0,28523,12285.0,178144.5,1490400.0,1.4388918785218416,"census sampling weight, not an attribute of the person; dropped"
+education,categorical,0,0.0,16,,,,,1:1 with education-num (redundant); dropped
+education-num,numeric,0,0.0,16,1.0,10.0,16.0,-0.3165248566607422,
+marital-status,categorical,0,0.0,7,,,,,
+occupation,categorical,2809,5.751197739650301,14,,,,,
+relationship,categorical,0,0.0,6,,,,,Husband/Wife level nearly determines sex (redundancy)
+race,categorical,0,0.0,5,,,,,
+sex,categorical,0,0.0,2,,,,,
+capital-gain,numeric,0,0.0,123,0.0,0.0,99999.0,11.894658996587935,244 rows = 99999 (top-code); 91.7% zeros
+capital-loss,numeric,0,0.0,99,0.0,0.0,4356.0,4.569808857738483,95.3% zeros
+hours-per-week,numeric,0,0.0,96,1.0,40.0,99.0,0.23874965720275843,137 rows = 99 (cap)
+native-country,categorical,857,1.7546374022357807,41,,,,,"high cardinality, very rare levels -> grouped as infrequent"
+class,categorical,0,0.0,2,,,,,target; imbalanced

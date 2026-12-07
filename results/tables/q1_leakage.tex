@@ -1,0 +1,18 @@
+\begin{table}[H]
+\centering
+\small
+\caption{Controlled leakage demonstration: 5-fold stratified CV macro-F1 on the training partition. INVALID procedures are deliberately wrong and are used only to demonstrate leakage.}
+\label{tab:q1_leakage}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{p{5cm}lrrrrr}
+\toprule
+experiment & data & VALID CV macro-F1 & std & INVALID CV macro-F1 & std  & optimism (invalid - valid) \\
+\midrule
+D1 preprocessing on all rows & full train & 0.7756 & 0.0077 & 0.7755 & 0.0079 & -0.0001 \\
+D2 SelectKBest on all rows (pure noise, n=500, p=2000) & 10 subsamples & 0.4847 & 0.0331 & 0.6844 & 0.0233 & 0.1997 \\
+D2' SelectKBest on all rows (real + 2000 noise, n=500) & 10 subsamples & 0.7286 & 0.0281 & 0.7858 & 0.0127 & 0.0572 \\
+D3 target encoding on all rows (crossed key, 11078 levels) & full train & 0.7088 & 0.0050 & 0.8326 & 0.0046 & 0.1238 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

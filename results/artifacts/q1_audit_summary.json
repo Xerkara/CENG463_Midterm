@@ -1,0 +1,17 @@
+{
+  "n_raw_rows": 48842,
+  "n_exact_duplicates": 52,
+  "n_after_dedup": 48790,
+  "n_rows_with_any_missing": 3620,
+  "class_counts": {
+    "<=50K": 37155,
+    ">50K": 11687
+  },
+  "positive_rate": 0.23928176569346055,
+  "education_to_num_max_levels": 1,
+  "num_to_education_max_levels": 1,
+  "dropped_columns": [
+    "fnlwgt",
+    "education"
+  ]
+}

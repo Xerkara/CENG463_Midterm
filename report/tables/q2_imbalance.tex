@@ -1,0 +1,21 @@
+\begin{table}[H]
+\centering
+\small
+\caption{Class-wise errors on validation and controlled imbalance interventions (class weights for LogReg; random oversampling of the training partition only for k-NN and NB).}
+\label{tab:q2_imbalance}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{p{5.6cm}rrrrrr}
+\toprule
+setting & accuracy & macro\_f1 & recall <=50K & recall >50K & FP & FN \\
+\midrule
+Dummy (majority) & 0.7606 & 0.4320 & 1.0000 & 0.0000 & 0 & 2336 \\
+LogReg C=10, class\_weight=None & 0.8467 & 0.7745 & 0.9285 & 0.5869 & 531 & 965 \\
+LogReg C=10, class\_weight=balanced & 0.8044 & 0.7658 & 0.7955 & 0.8326 & 1518 & 391 \\
+kNN \{'n\_neighbors': 31, 'weights': 'uniform'\}, no resampling & 0.8486 & 0.7849 & 0.9157 & 0.6357 & 626 & 851 \\
+kNN \{'n\_neighbors': 31, 'weights': 'uniform'\}, train-only oversampling & 0.7925 & 0.7563 & 0.7743 & 0.8502 & 1675 & 350 \\
+NaiveBayes \{'representation': 'categorical', 'n\_bins': 20, 'alpha': 0.01\} & 0.8168 & 0.7725 & 0.8269 & 0.7847 & 1285 & 503 \\
+NaiveBayes, train-only oversampling & 0.7772 & 0.7434 & 0.7497 & 0.8647 & 1858 & 316 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

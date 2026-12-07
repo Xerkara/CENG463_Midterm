@@ -1,0 +1,17 @@
+row_id,type,confidence,P(>50K),age,education-num,marital-status,occupation,relationship,sex,capital-gain,capital-loss,hours-per-week,workclass
+23218,FN,confident,0.0,60,10,Divorced,,Not-in-family,Female,0,0,40,
+32536,FN,confident,0.0,34,10,Divorced,Prof-specialty,Not-in-family,Male,0,0,40,Private
+39601,FN,confident,0.0,24,10,Never-married,Prof-specialty,Not-in-family,Male,0,0,30,Self-emp-not-inc
+45627,FN,confident,0.0,56,5,Divorced,Craft-repair,Not-in-family,Female,0,0,40,Private
+37804,FN,confident,0.0,29,13,Never-married,Exec-managerial,Not-in-family,Female,0,0,45,Private
+19661,FN,confident,0.0,51,9,Married-spouse-absent,,Not-in-family,Male,0,0,20,
+24663,FN,borderline,0.25806451612903225,41,9,Married-civ-spouse,Exec-managerial,Husband,Male,0,0,40,Self-emp-not-inc
+15974,FN,borderline,0.41935483870967744,35,11,Married-civ-spouse,Adm-clerical,Husband,Male,0,0,44,Private
+518,FP,confident,0.967741935483871,41,16,Married-civ-spouse,Prof-specialty,Husband,Male,0,2051,60,Private
+45664,FP,confident,0.967741935483871,64,15,Married-civ-spouse,Exec-managerial,Husband,Male,0,0,60,Private
+35564,FP,confident,0.9354838709677419,37,12,Married-civ-spouse,Prof-specialty,Husband,Male,0,1740,45,Private
+6705,FP,confident,0.9354838709677419,67,14,Married-civ-spouse,Prof-specialty,Husband,Male,0,2457,40,Private
+8310,FP,confident,0.9354838709677419,33,13,Married-civ-spouse,Exec-managerial,Husband,Male,0,0,50,Private
+33738,FP,confident,0.9354838709677419,61,16,Married-civ-spouse,Exec-managerial,Husband,Male,4064,0,40,Local-gov
+9465,FP,borderline,0.5161290322580645,31,10,Separated,Sales,Not-in-family,Male,2174,0,52,Private
+32418,FP,borderline,0.5161290322580645,55,9,Married-civ-spouse,Transport-moving,Husband,Male,0,0,32,Private

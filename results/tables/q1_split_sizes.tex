@@ -1,0 +1,18 @@
+\begin{table}[H]
+\centering
+\small
+\caption{Fixed stratified 60/20/20 partition (seed 42), after removing exact duplicates.}
+\label{tab:q1_split_sizes}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lrrrr}
+\toprule
+partition & n & share & n\_pos (>50K) & pos\_rate \\
+\midrule
+train & 29274 & 0.6000 & 7009 & 0.2394 \\
+validation & 9758 & 0.2000 & 2336 & 0.2394 \\
+test & 9758 & 0.2000 & 2336 & 0.2394 \\
+total & 48790 & 1.0000 & 11681 & 0.2394 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
