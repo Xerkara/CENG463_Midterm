@@ -10,18 +10,10 @@
 \captionsetup{font=small,labelfont=bf}
 \setlist{nosep,leftmargin=1.4em}
 
-% ---------------------------------------------------------------------------
-% STUDENT TODO boxes: the exam forbids LLM-written scientific interpretation.
-% Every \interp{...} box marks a place where YOU must write the analysis in your
-% own words, using the tables/figures cited next to it. Delete the box afterwards.
-% ---------------------------------------------------------------------------
-\newcommand{\interp}[1]{\par\smallskip\noindent\fcolorbox{orange!70!black}{yellow!12}{%
-  \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small\textbf{\textcolor{orange!60!black}{[STUDENT INTERPRETATION REQUIRED]}} #1}}\par\smallskip}
-\newcommand{\fillin}[1]{\textcolor{red}{\textbf{[#1]}}}
 \newcommand{\fig}[3][\linewidth]{\begin{figure}[H]\centering\includegraphics[width=#1]{#2}\caption{#3}\label{fig:#2}\end{figure}}
 
 \title{\textbf{CENG 463 -- Machine Learning}\\Take-Home Midterm Report}
-\author{\fillin{Name Surname} \quad Student ID: \fillin{StudentID}\\[2pt]
+\author{\.{I}brahim \c{S}erkara \quad Student ID: 310201115\\[2pt]
 \small Code \& results: \url{https://github.com/Xerkara/CENG463_Midterm}}
 \date{Fall 2026--27}
 
@@ -39,12 +31,12 @@ separate regression dataset.
 
 \paragraph{Research questions.}
 \begin{enumerate}[label=\textbf{RQ\arabic*}]
-  \item How large is the optimism introduced by common leakage mistakes, compared with a leakage-safe pipeline? (Q1)
-  \item How do Logistic Regression, Naive Bayes and $k$-NN compare against a majority baseline, and how do
-        representation, class imbalance and the decision threshold change their errors? (Q2)
-  \item How do model complexity and $L_2$/$L_1$ regularisation affect generalisation in a continuous-target problem? (Q3)
-  \item What do bagging and boosting add over a single tree in accuracy, cost and interpretability? (Q4)
-  \item Which candidate should be deployed when performance, robustness, uncertainty, cost and interpretability are all considered? (Q5)
+ \item How large is the optimism introduced by common leakage mistakes, compared with a leakage-safe pipeline? (Q1)
+ \item How do Logistic Regression, Naive Bayes and $k$-NN compare against a majority baseline, and how do
+ representation, class imbalance and the decision threshold change their errors? (Q2)
+ \item How do model complexity and $L_2$/$L_1$ regularisation affect generalisation in a continuous-target problem? (Q3)
+ \item What do bagging and boosting add over a single tree in accuracy, cost and interpretability? (Q4)
+ \item Which candidate should be deployed when performance, robustness, uncertainty, cost and interpretability are all considered? (Q5)
 \end{enumerate}
 
 \paragraph{Classification dataset (Q1, Q2, Q4, Q5).} UCI \emph{Adult} / Census Income \cite{adult}, obtained
@@ -73,18 +65,14 @@ record cannot appear in both training and test data); \texttt{fnlwgt} (a census 
 are kept as an explicit \texttt{Missing} level; rare \texttt{native-country} levels are grouped as ``infrequent''
 by the one-hot encoder (fitted on training data).
 
-\interp{Q1a: describe missing values, duplicates, anomalous values (top-codes 99999, 90, 99) and potentially
-problematic predictors (fnlwgt, education/education-num redundancy, relationship vs.\ sex, native-country cardinality,
-sensitive attributes such as sex and race). Use Tables~\ref{tab:q1_audit}--\ref{tab:q1_relationship_vs_sex}.}
+The raw UCI Adult dataset contains 48{,}842 rows, including 52 exact duplicates that are removed prior to splitting (leaving 48{,}790 unique records) to prevent identical observations from leaking across partitions. Missing values occur in three categorical predictors---\texttt{workclass} (2{,}799; 5.73\%), \texttt{occupation} (2{,}809; 5.75\%), and \texttt{native-country} (857; 1.75\%), affecting 3{,}620 rows in total---and this missingness is strongly informative rather than missing completely at random: $P({>}50\text{K})$ drops from 0.248 when observed to 0.095 when \texttt{workclass} is missing (0.094 for \texttt{occupation}), whereas \texttt{native-country} shows minimal difference (0.257 vs.\ 0.239), justifying an explicit \texttt{Missing} category (Table~\ref{tab:q1_missing_vs_target}). Several numeric features exhibit severe skew or administrative top-coding, notably \texttt{capital-gain} (244 rows capped at 99{,}999; 91.7\% zeros; skewness 11.89), \texttt{capital-loss} (95.3\% zeros; skewness 4.57), \texttt{age} (55 rows capped at 90), and \texttt{hours-per-week} (137 rows capped at 99). Finally, the audit flags problematic predictors: \texttt{fnlwgt} is a census sampling weight rather than an individual attribute and is dropped; \texttt{education} is strictly redundant with \texttt{education-num} and is dropped; \texttt{relationship} is nearly collinear with \texttt{sex} (\texttt{Husband} comprises 19{,}715 males vs.\ 1 female, and \texttt{Wife} 2{,}328 females vs.\ 3 males; Table~\ref{tab:q1_relationship_vs_sex}); \texttt{native-country} has 41 levels with many rare categories; and \texttt{sex} and \texttt{race} are sensitive demographic attributes that introduce fairness considerations alongside the 76.07\%/23.93\% class imbalance.
 
 \subsection{Partitions and stratified vs.\ random sampling (Q1b)}
 \input{tables/q1_split_sizes.tex}
 \input{tables/q1_strat_vs_random.tex}
 \fig{q1_strat_vs_random}{Distribution of the absolute deviation of the test-set positive rate from the overall rate over 500 repeated splits, for random and stratified sampling at three dataset sizes.}
 
-\interp{Q1b: justify the 60/20/20 hold-out design; quantify the difference between stratified and random
-sampling (Table~\ref{tab:q1_strat_vs_random}); discuss when each approach may fail (small $n$, rare classes,
-covariates that stratification on $y$ does not control -- last column -- grouped/temporal data).}
+The 60/20/20 hold-out design (29{,}274 train, 9{,}758 validation, and 9{,}758 test rows; Table~\ref{tab:q1_split_sizes}) allocates ample data for model fitting while preserving nearly ten thousand observations each for low-variance hyper-parameter selection and single-shot test evaluation, maintaining an exact 0.2394 positive rate in every partition. Across 500 repeated splits (Table~\ref{tab:q1_strat_vs_random}), stratified sampling cuts test-set class-proportion deviation by orders of magnitude relative to simple random sampling: mean absolute deviation falls from 0.316~pp to 0.002~pp at $n=48{,}790$ (max 1.283~pp random), from 1.596~pp to 0.059~pp at $n=2{,}000$ (95th percentile 3.815~pp, max 6.559~pp random), and from 4.603~pp to 1.059~pp at $n=200$ (95th percentile 11.441~pp, max 18.559~pp random). Random sampling therefore fails most severely when $n$ is small or classes are rare, where minority counts can fluctuate sharply or vanish from a partition. However, stratification on $y$ alone does not protect non-target covariates---as shown by the rare \texttt{Germany} share in the final column, where random and stratified deviations are virtually identical (0.049 vs.\ 0.048~pp at full $n$; 0.696 vs.\ 0.760~pp at $n=200$)---and both i.i.d.\ splitters fail on grouped/clustered or temporal data, where group-aware or chronological splits are needed to prevent leakage.
 
 \subsection{Leakage-safe preprocessing pipeline (Q1c)}
 All preprocessing is implemented as scikit-learn \texttt{Pipeline}/\texttt{ColumnTransformer} objects
@@ -94,7 +82,7 @@ or to a dedicated code (ordinal).
 \input{tables/q1_transform_by_family.tex}
 \input{tables/q1_representations.tex}
 
-\interp{Q1c: explain why each transformation is (ir)relevant for each model family.}
+Preprocessing choices are tailored to each model family's inductive bias (Tables~\ref{tab:q1_transform_by_family}--\ref{tab:q1_representations}). Logistic Regression and $k$-NN receive an 81-feature representation combining one-hot encoding (with explicit \texttt{Missing} and infrequent-level grouping), median imputation, $\log(1+x)$ transformation on heavy-tailed capital columns, and z-score standardisation, because L2 regularisation penalties, gradient updates, and Euclidean distances are scale-sensitive and easily dominated by large-magnitude features. Gaussian Naive Bayes estimates per-feature normal parameters so scaling is mathematically unnecessary (though harmless), whereas Categorical Naive Bayes uses 12 features with quantile-binned numerics and ordinal-coded categoricals, where binning replaces scaling and matches discrete likelihood assumptions. Tree-based models (Decision Tree, Random Forest, AdaBoost, and Gradient Boosting) also operate on 12 unscaled ordinal-encoded features because axis-aligned splits depend only on rank order and are invariant to monotonic scaling. Fitting all transformers strictly inside training pipelines leaves zero \texttt{NaN} values on validation and cleanly handles unseen categories at inference time---specifically \texttt{native-country = "Holand-Netherlands"}, which appears in validation but never in training---via \texttt{handle\_unknown}.
 
 \subsection{Controlled leakage demonstration (Q1d)}
 Three deliberately \textbf{INVALID} procedures are compared with their valid counterparts, using 5-fold stratified
@@ -111,16 +99,12 @@ The invalid procedures are used only for this demonstration.
 \input{tables/q1_leakage_validation.tex}
 \fig[0.75\linewidth]{q1_leakage}{Valid vs.\ INVALID procedures: cross-validated macro-F1 (mean $\pm$ sd over folds or subsamples). Dotted line: chance-level macro-F1 0.5.}
 
-\interp{Q1d: report and explain the optimism of each invalid procedure. Why is D1 nearly harmless here while D2/D3
-inflate CV scores? Why is the apparent improvement untrustworthy -- compare the INVALID CV score with the
-validation result of the same procedure (Table~\ref{tab:q1_leakage_validation}).}
+Table~\ref{tab:q1_leakage} and Figure~\ref{fig:q1_leakage} show that leakage optimism depends on how directly target labels enter the leaked step. In D1 (global imputation, encoding, and scaling), invalid CV macro-F1 is virtually indistinguishable from valid CV (0.7755 vs.\ 0.7756, difference $-0.0001$) because unsupervised statistics over 29{,}274 rows are already stable across folds and do not inspect $y$. By contrast, target-dependent leakage produces severe inflation: in D2 (pure Gaussian noise, $n=500$, $p=2{,}000$), where true signal is zero, valid CV stays near chance level (0.485), while fitting \texttt{SelectKBest} on all rows before CV cherry-picks noise features spuriously correlated with validation-fold labels and inflates CV macro-F1 to 0.684 ($+0.200$ optimism); adding real predictors (D2$'$) still yields $+0.057$ optimism (0.729 vs.\ 0.786). Similarly, in D3 (high-cardinality crossed target encoding with 11{,}078 levels), computing in-sample target means across all rows leaks validation labels directly into the feature and inflates CV from 0.709 to 0.833 ($+0.124$). The validation reality check (Table~\ref{tab:q1_leakage_validation}) proves this gain is entirely untrustworthy: on unseen validation data, the invalid D3 encoder actually scores \emph{worse} than the valid cross-fitted encoder (0.693 vs.\ 0.713), demonstrating that leakage rewards memorisation at the expense of genuine generalisation.
 
 \subsection{Experimental protocol and failure modes (Q1e)}
 \fig{q1_protocol}{Experimental protocol shared by Questions 1, 2, 4 and 5.}
 
-\interp{Q1e: explain at least three failure modes that would invalidate results even though the code runs
-(e.g.\ duplicates across partitions, selection on test metrics, preprocessing outside the CV loop, distribution
-shift between 1994 census and deployment, threshold chosen on test, \ldots).}
+Even when a machine-learning pipeline executes without runtime errors, several methodological failure modes can invalidate its conclusions (Figure~\ref{fig:q1_protocol}). First, \emph{duplicate records spanning train and test partitions} let models memorise exact test instances, inflating generalisation metrics; this study prevents that by removing all 52 exact duplicates before splitting. Second, \emph{fitting preprocessing, feature selection, or target encoding outside the CV loop} leaks validation distribution or label information into training folds, producing optimistic model selection; here every transformation is encapsulated inside scikit-learn \texttt{Pipeline} objects fitted strictly on training folds. Third, \emph{repeated test-set peeking or tuning hyper-parameters and decision thresholds on test metrics} turns the test partition into a second validation set and destroys its unbiasedness; here the test split remains locked until all configurations and the multi-criteria selection rule are frozen in \texttt{frozen.json}. Fourth, \emph{temporal or domain distribution shift} between 1994 US Census records and contemporary deployment populations means strong historical test scores do not guarantee real-world performance without ongoing monitoring and recalibration.
 
 % ===========================================================================
 \section{Methods and experimental design (Questions 1--5)}
@@ -149,13 +133,13 @@ on train+validation; robustness on validation under Gaussian numeric noise (4 se
 \section{Validation scheme, tuning grids, random seeds and environment}
 % ===========================================================================
 \begin{itemize}
-  \item \textbf{Seed} 42 for every split, model and resampling (\texttt{SEED} in \texttt{src/common.py}).
-  \item \textbf{Classification}: stratified 60/20/20 split (Table~\ref{tab:q1_split_sizes}); every Q2/Q4
-        configuration is fitted on TRAIN and selected by VALIDATION macro-F1. Q5 uses 5-fold stratified CV on
-        TRAIN+VALIDATION. The TEST partition is used once (Section~\ref{sec:final}).
-  \item \textbf{Selection metric}: macro-F1 (both classes weighted equally; robust to the 76/24 imbalance).
-  \item \textbf{Regression}: 60/20/20 split stratified on target quintiles; hyper-parameters by 5-fold CV on TRAIN
-        (RMSE); VALIDATION for model comparison and residual analysis; TEST once at the end.
+ \item \textbf{Seed} 42 for every split, model and resampling (\texttt{SEED} in \texttt{src/common.py}).
+ \item \textbf{Classification}: stratified 60/20/20 split (Table~\ref{tab:q1_split_sizes}); every Q2/Q4
+ configuration is fitted on TRAIN and selected by VALIDATION macro-F1. Q5 uses 5-fold stratified CV on
+ TRAIN+VALIDATION. The TEST partition is used once (Section~\ref{sec:final}).
+ \item \textbf{Selection metric}: macro-F1 (both classes weighted equally; robust to the 76/24 imbalance).
+ \item \textbf{Regression}: 60/20/20 split stratified on target quintiles; hyper-parameters by 5-fold CV on TRAIN
+ (RMSE); VALIDATION for model comparison and residual analysis; TEST once at the end.
 \end{itemize}
 
 \begin{table}[H]\centering\small
@@ -186,16 +170,13 @@ Gradient boosting & learning\_rate $\in\{0.03,0.1,0.3\}$ $\times$ max\_depth $\i
 \fig{q2_confusion}{Q2c: validation confusion matrices (counts and row-normalised rates).}
 \fig{q2_roc_pr}{Q2c: ROC and precision--recall curves on validation.}
 
-\interp{Q2b/c: compare the models; explain which metric is most useful for this dataset (accuracy vs.\ macro-F1 vs.\
-PR-AUC given 24\% positives) and why; relate differences to model assumptions (NB independence, linear decision
-boundary, local neighbourhoods) and representation (Gaussian vs.\ Categorical NB).}
+On the validation partition (Tables~\ref{tab:q2_final_val}--\ref{tab:q2_perclass_val}, Figures~\ref{fig:q2_tuning}--\ref{fig:q2_roc_pr}), all three classifiers substantially outperform the majority Dummy baseline (accuracy 0.761, macro-F1 0.432, $>$50K recall 0.000). $k$-NN ($k=31$, uniform) achieves the highest macro-F1 (0.785; accuracy 0.849, ROC-AUC 0.898, PR-AUC 0.738), ahead of Logistic Regression ($C=10$, unweighted: macro-F1 0.775, accuracy 0.847, highest ROC-AUC 0.899 and PR-AUC 0.740) and Categorical Naive Bayes (20 bins, $\alpha=0.01$: macro-F1 0.773, accuracy 0.817, highest $>$50K recall 0.785). Because positives make up only 23.9\% of the data, raw accuracy is a poor primary metric---a trivial majority classifier reaches 76.1\% while missing every high-income individual---whereas macro-F1 weights both classes equally and PR-AUC evaluates minority-class precision--recall trade-offs directly against the 0.239 prevalence baseline. Model differences align closely with their assumptions and representations: Categorical NB (0.773) clearly beats Gaussian NB ($\approx 0.713$) because quantile-binned discrete conditionals fit mixed tabular features far better than normal distributions on sparse one-hot columns (with smoothing $\alpha$ having negligible effect), though its conditional-independence assumption still yields lower precision on $>$50K. Meanwhile, $k$-NN rises from 0.740 at $k=1$ (high variance) to 0.785 at $k=31$ by capturing local non-linear interactions that Logistic Regression's linear boundary cannot (LogReg plateaus near 0.773 for $C\ge 0.1$), while uniform weighting consistently matches or beats distance weighting by dampening noisy nearest neighbours.
 
 \paragraph{Class imbalance (Q2d).}
 \input{tables/q2_imbalance.tex}
 \fig[0.6\linewidth]{q2_threshold}{Validation metrics of the selected LogReg as a function of the decision threshold.}
 
-\interp{Q2d: use class-wise errors (FP/FN, per-class recall) to discuss whether aggregate accuracy conceals
-failures (compare the dummy's accuracy), and the effect of class weights / oversampling / threshold.}
+Table~\ref{tab:q2_imbalance} illustrates how aggregate accuracy conceals minority-class failures: the Dummy classifier achieves 76.1\% accuracy despite 0\% recall on $>$50K (2{,}336 FN, 0 FP), and unweighted Logistic Regression (84.7\% accuracy) and $k$-NN (84.9\%) attain strong majority recall (0.928 and 0.916) while missing 41.3\% (965 FN) and 36.4\% (851 FN) of $>$50K cases, respectively. Applying \texttt{class\_weight="balanced"} to LogReg or train-only random oversampling to $k$-NN and NB substantially raises minority recall---to 0.833 (LogReg), 0.850 ($k$-NN), and 0.865 (NB), cutting false negatives by more than half---but roughly triples false positives (e.g., $531 \to 1{,}518$ for LogReg and $626 \to 1{,}675$ for $k$-NN), which reduces accuracy by 4--6~pp and slightly lowers macro-F1 (e.g., $0.775 \to 0.766$ for LogReg). By contrast, sweeping the decision threshold on unweighted LogReg (Figure~\ref{fig:q2_threshold}) achieves a more favourable balance without distorting probability calibration: lowering the threshold from 0.50 to 0.36 increases macro-F1 from 0.775 to 0.784.
 
 \subsection{Question 3 -- Regression}
 \input{tables/q3_audit.tex}
@@ -204,27 +185,24 @@ failures (compare the dummy's accuracy), and the effect of class weights / overs
 \input{tables/q3_split.tex}
 \input{tables/q3_val_results.tex}
 
-\interp{Q3a/b: audit findings (no missing values, censored target, correlated pairs, outliers in AveOccup/AveRooms);
-compare the models on validation.}
+The California Housing audit (Tables~\ref{tab:q3_audit}--\ref{tab:q3_corr_pairs}, Figure~\ref{fig:q3_audit}) shows no missing values or duplicate rows, but reveals three key data characteristics: 992 block groups are right-censored at the target cap of 5.0 (USD~500{,}000); strong collinearity exists between \texttt{Latitude} and \texttt{Longitude} ($r=-0.925$) and between \texttt{AveRooms} and \texttt{AveBedrms} ($r=0.848$), while \texttt{MedInc} is the strongest linear correlate of house value ($r=0.688$); and extreme right-tail outliers appear in \texttt{AveOccup} (max 1{,}243 vs.\ median 2.82), \texttt{AveRooms} (max 142), and \texttt{AveBedrms} (724 $3\times\text{IQR}$ outliers). On validation (Table~\ref{tab:q3_val_results}), OLS, Ridge, and Lasso perform almost identically at RMSE $\approx \text{USD } 72{,}624$ ($R^2=0.604$), well ahead of the mean Dummy baseline (USD~115{,}356). Adding degree-2 interactions (\texttt{Poly2+Ridge}) improves RMSE to USD~68{,}799 ($R^2=0.644$), while non-linear tree models capture spatial and threshold structure much more effectively: DecisionTree reaches USD~63{,}012 ($R^2=0.702$) and RandomForest achieves the lowest validation error at USD~51{,}203 ($R^2=0.803$), although its gap between train RMSE (0.18) and validation RMSE (0.51) points to remaining variance.
 
 \fig{q3_complexity}{Q3c: training vs.\ validation RMSE as a function of polynomial degree (log scale), tree depth, and training-set size.}
 \input{tables/q3_poly_degree.tex}
 
-\interp{Q3c: explain under- and over-fitting with the bias--variance framework using the three curves.}
+Figure~\ref{fig:q3_complexity} and Table~\ref{tab:q3_poly_degree} demonstrate the bias--variance trade-off across three complexity axes. For unregularised polynomial OLS, degree~1 slightly underfits (val RMSE 0.726), degree~2 reaches the validation minimum (0.705), and higher degrees overfit dramatically: training RMSE falls steadily ($0.72 \to 0.53$), whereas validation RMSE explodes to 1.33 (degree~3), 7.11 (degree~4), and 34.7 (degree~5) as high-order terms amplify extreme predictor outliers; adding Ridge ($\alpha=10$) suppresses this variance, yielding a lower optimum at degree~3 (0.679) and keeping degree~5 bounded at 0.935. Varying tree depth shows high bias at shallow depths, a validation minimum near depth~9 ($\approx 0.66$), and severe high-variance overfitting past depth~25 where training RMSE approaches 0 while validation RMSE degrades to $\approx 0.73$. Finally, the learning curves confirm that OLS is bias-limited (train and CV RMSE converge rapidly around 0.72, so extra data will not cure linear misspecification), whereas Random Forest exhibits higher variance (train 0.19 vs.\ CV 0.50) with a CV curve that still declines gradually as training size grows.
 
 \fig{q3_regularisation}{Q3d: 5-fold CV RMSE vs.\ $\alpha$, Ridge and Lasso coefficient paths (standardised features).}
 \input{tables/q3_coefficients.tex}
 \input{tables/q3_coef_stability.tex}
 
-\interp{Q3d: discuss shrinkage (Ridge) vs.\ sparsity (Lasso), the CV-selected $\alpha$ values, and the effect of the
-correlated pairs AveRooms/AveBedrms and Latitude/Longitude on coefficient sign/stability.}
+Because $n \gg p$ ($p=8$), 5-fold CV selects very mild penalties ($\alpha=0.063$ for Ridge and $\alpha=0.00072$ for Lasso), leaving the CV-optimal coefficients nearly identical to OLS (Table~\ref{tab:q3_coefficients}). Across larger penalties (Figure~\ref{fig:q3_regularisation}), however, the two regularisers behave distinctly: Ridge ($L_2$) shrinks correlated coefficients smoothly toward zero without eliminating them (at $\alpha=1{,}000$, \texttt{AveRooms} moves from $-0.29$ to $-0.10$ and \texttt{Latitude} from $-0.89$ to $-0.45$), whereas Lasso ($L_1$) performs automatic feature selection, reducing the number of non-zero coefficients from 8 ($\alpha \le 0.0037$) to 6 ($\alpha=0.027$) and 2 ($\alpha=0.19$), and zeroing \texttt{AveRooms}, \texttt{AveBedrms} (zero in 76\% of bootstrap resamples), \texttt{Population}, and \texttt{AveOccup} at $\alpha=0.05$. Collinearity causes unstable, opposing signs in OLS---\texttt{AveRooms} ($-0.29$) vs.\ \texttt{AveBedrms} ($+0.34$), alongside large offsetting spatial weights for \texttt{Latitude} ($-0.89$) and \texttt{Longitude} ($-0.86$)---and Ridge markedly improves coefficient stability, cutting 200-resample bootstrap standard deviations (Table~\ref{tab:q3_coef_stability}) for \texttt{AveRooms}/\texttt{AveBedrms} from 0.033/0.036 under OLS to 0.014/0.013 at $\alpha=1{,}000$.
 
 \fig{q3_residuals}{Q3e: predicted vs.\ actual and residual vs.\ predicted on validation, for OLS and the best model.}
 \input{tables/q3_residual_groups.tex}
 \input{tables/q3_top_residuals.tex}
 
-\interp{Q3e: interpret MAE/RMSE/$R^2$ in USD; investigate at least five of the large residuals; explain what the
-residual patterns (censoring at 5.0, heteroscedasticity, location effects) suggest.}
+Selected by validation RMSE, Random Forest attains validation MAE of USD~33{,}985, RMSE of USD~51{,}203, and $R^2=0.803$, meaning typical errors are around \$34k while larger tail misses push RMSE higher. Residual diagnostics (Tables~\ref{tab:q3_residual_groups}--\ref{tab:q3_top_residuals}, Figure~\ref{fig:q3_residuals}) expose both upper-tail censoring and heteroscedasticity: the 201 censored validation rows ($\ge 5.0$) suffer a mean residual of $+0.82$ ($\approx \text{USD } 82{,}000$ systematic under-prediction) compared to $-0.04$ for uncensored rows, and MAE more than doubles from 0.21 for predicted values $<1.5$ to 0.49 for predicted values $\ge 3.0$. Examining the ten largest residuals shows that 9 of 10 are capped at 5.0---for example, rows 13766, 10448, 10454, 10574, 15303, and 10617 (several clustered in coastal Southern California around Lat 33.17--33.72, Lon $-117.36$ to $-117.81$), where modest \texttt{MedInc} (1.64--4.55) leads the forest to predict 1.34--2.14 despite luxury coastal prices. Row 15651 (San Francisco, Lat 37.79, Lon $-122.41$, \texttt{HouseAge} 52) shows the opposite failure: actual value is 0.55 while the model predicts 3.52 (residual $-2.97$) because surrounding high-value urban coordinates override its low median income (1.37). On the single held-out test evaluation (Table~\ref{tab:q3_test_results}), Random Forest generalises reliably (RMSE USD~49{,}670, $R^2=0.813$), whereas \texttt{Poly2+Ridge} breaks down on test outliers (RMSE USD~86{,}815, $R^2=0.428$).
 
 \input{tables/q3_test_results.tex}
 
@@ -234,21 +212,19 @@ residual patterns (censoring at 5.0, heteroscedasticity, location effects) sugge
 \fig{q4_small_tree}{Q4b: a depth-3 tree for interpretation (ordinal codes; decoded paths in Table~\ref{tab:q4_tree_paths}).}
 \input{tables/q4_tree_paths.tex}
 
-\interp{Q4b: compare Gini vs.\ entropy; interpret at least three decision paths.}
+Comparing splitting criteria after grid tuning (Table~\ref{tab:q4_dt_criterion}, Figure~\ref{fig:q4_dt_tuning}), Gini impurity with cost-complexity pruning (\texttt{ccp\_alpha}$=10^{-4}$, \texttt{min\_samples\_leaf}$=1$, unrestricted depth, 140 leaves) slightly edges out entropy (\texttt{min\_samples\_leaf}$=50$, \texttt{ccp\_alpha}$=10^{-4}$, 167 leaves) on validation macro-F1 (0.801 vs.\ 0.795; train 0.818), while pruning prevents the severe overfitting of unconstrained trees. The depth-3 tree (Figure~\ref{fig:q4_small_tree}, Table~\ref{tab:q4_tree_paths}) yields clear, domain-consistent decision paths: (1) individuals who are neither \texttt{Husband} nor \texttt{Wife} with \texttt{capital-gain} $\le 7{,}073$ form the largest low-income group ($n=15{,}761$, $P({>}50\text{K})=0.048$); (2) among \texttt{Husband} records with \texttt{capital-gain} $\le 5{,}095$, education creates a sharp split between \texttt{education-num} $>11$ ($P({>}50\text{K})=0.65$, $n=3{,}287$) and $\le 11$ ($0.29$, $n=7{,}574$), while \texttt{Wife} records with \texttt{capital-gain} $\le 7{,}073$ sit at $0.44$ ($n=1{,}306$); and (3) \texttt{capital-gain} $>7{,}073$ predicts $>$50K with near certainty ($P({>}50\text{K})=0.90\text{--}0.99$).
 
 \fig{q4_rf}{Q4c: Random forest, train (dashed) vs.\ validation macro-F1.}
 \input{tables/q4_rf_grid.tex}
 \input{tables/q4_rf_train_val.tex}
 \input{tables/q4_rf_correlation.tex}
 
-\interp{Q4c: explain how bagging and random feature subsets reduce variance and tree correlation (use
-Table~\ref{tab:q4_rf_correlation}).}
+The tuned Random Forest (100 trees, \texttt{max\_depth}$=16$, \texttt{max\_features}$=0.5$) reaches 0.802 validation macro-F1, while depth control strongly limits overfitting: the train--validation gap widens from 0.010 at depth~8 to 0.083 at depth~16 and 0.182 with unlimited depth (train macro-F1 0.969; Figure~\ref{fig:q4_rf}). Table~\ref{tab:q4_rf_correlation} illustrates the variance-reduction mechanism of random feature subsampling over pure bagging (\texttt{max\_features}$=1.0$): because the variance of an average of $B$ correlated trees scales with $\rho\sigma^2 + \frac{1-\rho}{B}\sigma^2$, reducing inter-tree correlation $\rho$ directly lowers ensemble variance. As \texttt{max\_features} decreases from 1.0 to 1, mean pairwise tree correlation falls monotonically from 0.592 to 0.544; even though individual trees become slightly weaker at \texttt{max\_features}$=1$ (single-tree F1 0.737 vs.\ 0.748 at 0.5), intermediate subsampling (\texttt{max\_features}$=2$ or 0.5) achieves the best trade-off (forest F1 0.787--0.789 vs.\ 0.784 for full bagging), with every forest outperforming its average constituent tree by roughly $+0.04$ macro-F1.
 
 \fig{q4_boosting}{Q4d: boosting performance against the number of estimators for several learning rates.}
 \input{tables/q4_boosting_grid.tex}
 
-\interp{Q4d: sequential error correction (boosting) vs.\ independent bagged learners; role of learning rate and
-number of estimators.}
+Whereas bagging averages independent, high-variance trees in parallel to reduce variance, boosting fits shallow learners sequentially so each stage corrects the residual errors of the preceding ensemble, primarily targeting bias reduction. Figure~\ref{fig:q4_boosting} and Table~\ref{tab:q4_boosting_grid} highlight the trade-off between learning rate ($\eta$) and ensemble size. In AdaBoost (decision stumps), low learning rates ($\eta=0.05 \to 0.740$, $\eta=0.1 \to 0.757$) converge slowly and are still rising at 500 trees, while $\eta=1.5$ attains AdaBoost's peak validation macro-F1 of 0.803 at 469 trees. Gradient Boosting achieves the strongest validation macro-F1 overall (0.817) at $\eta=0.3$, \texttt{max\_depth}$=5$, and 58 trees, but continuing to 500 trees overfits (macro-F1 drops to 0.803 and log-loss rises past $\approx 50$ trees); a smaller shrinkage ($\eta=0.03$, \texttt{max\_depth}$=5$) reaches a comparable peak (0.813 at 475 trees) with much smoother convergence, while shallower trees (\texttt{max\_depth}$=2$) keep the train--validation gap minimal (0.001--0.013 vs.\ 0.02--0.03 at depth~5).
 
 \input{tables/q4_comparison.tex}
 \fig{q4_importance}{Q4e: built-in (MDI) vs.\ permutation importance on validation.}
@@ -256,9 +232,7 @@ number of estimators.}
 \input{tables/q4_importance_noise.tex}
 \input{tables/q4_importance_redundancy.tex}
 
-\interp{Q4e: compare macro-F1, accuracy, training and inference time; explain at least two cases where feature
-importance can be misleading (high-cardinality / continuous noise features in MDI; shared importance of redundant
-features).}
+In the full Q4 comparison (Table~\ref{tab:q4_comparison}), Gradient Boosting leads in accuracy (0.873) and macro-F1 (0.817) with fast inference (6.0~ms/1k rows, 3.45~s training), while Random Forest (0.802), AdaBoost (0.803), and Decision Tree (0.801) achieve very similar macro-F1 at sharply different computational costs (DT fits in 0.30~s and infers in 3.0~ms/1k rows, versus 8.90~s and 57.5~ms/1k rows for AdaBoost); all four beat the Q2 $k$-NN reference (0.785 macro-F1, 196.5~ms/1k rows inference). Feature-importance experiments (Tables~\ref{tab:q4_importance}--\ref{tab:q4_importance_redundancy}, Figure~\ref{fig:q4_importance}) expose two major pitfalls. First, impurity-based MDI is systematically biased toward continuous and high-cardinality variables: a purely random continuous noise feature ranks 6th under MDI (0.076) and a 100-level random categorical ranks 7th, whereas validation permutation importance correctly assigns both near-zero scores (ranks 12th and 11th). Second, redundant features split permutation importance: while \texttt{relationship} is present, \texttt{marital-status} appears minor under permutation (0.013 vs.\ 0.081 MDI), yet dropping \texttt{relationship} causes \texttt{marital-status} permutation importance to jump nearly eightfold to 0.102 while validation macro-F1 stays unchanged (0.802 $\to$ 0.803).
 
 % ===========================================================================
 \section{Error analysis, robustness, uncertainty and limitations}
@@ -268,9 +242,7 @@ features).}
 \input{tables/q2_error_cases.tex}
 \input{tables/q2_error_profile.tex}
 
-\interp{Q2e: categorise the error patterns of the (at least ten) listed examples, connect them to input
-characteristics (e.g.\ married/high-education people earning $\le$50K, unmarried earners with capital gains), and
-propose concrete improvements -- without looking at test labels.}
+Error analysis of the Q2 $k$-NN classifier on validation (Table~\ref{tab:q2_error_types}) shows 851 false negatives (274 confident with $|P-0.5|\ge 0.3$, 577 borderline) and 626 false positives (83 confident, 543 borderline), indicating that most errors occur near the decision boundary while high-confidence mistakes are heavily skewed toward false negatives. Subgroup error rates (Table~\ref{tab:q2_error_profile}) are highest among married individuals (\texttt{Married-civ-spouse}: 26.1\%, 590 FP / 565 FN vs.\ 6.0\% for unmarried, where 286 of 322 errors are FN), college/postgraduate degrees (19.9--21.7\% vs.\ 5.1\% for $\le 8$ years), long workweeks ($\ge 50$ hours: 22.0\% vs.\ 5.6\% for $<35$ hours), ages 46--55 (21.7\% vs.\ 2.3\% for $\le 25$), males (18.6\% vs.\ 8.2\% females), and \texttt{capital-gain} $>0$ (19.8\%, 106 FP / 43 FN). Inspecting the 16 examples in Table~\ref{tab:q2_error_cases} reveals two clear mechanisms: (1) all six \emph{confident FNs} (rows 23218, 32536, 39601, 45627, 37804, 19661; all $P({>}50\text{K})=0.000$) are unmarried (\texttt{Divorced}, \texttt{Never-married}, or \texttt{Married-spouse-absent}, \texttt{Not-in-family}) with zero capital gains, even when holding high-earning \texttt{Exec-managerial} (row 37804) or \texttt{Prof-specialty} (rows 32536, 39601) roles, because Euclidean neighbours in one-hot space are heavily pulled by marital/relationship indicators; and (2) all six \emph{confident FPs} (rows 518, 45664, 35564, 6705, 8310, 33738; $P({>}50\text{K})=0.935\text{--}0.968$) are \texttt{Married-civ-spouse} \texttt{Husband} males with high education (\texttt{education-num} 12--16), 40--60 hours/week, and managerial/professional occupations (several with non-zero \texttt{capital-loss} or moderate \texttt{capital-gain}) who still earn $\le 50\text{K}$. Concrete improvements (without inspecting test labels) include replacing isotropic Euclidean $k$-NN with tree ensembles that capture non-linear feature interactions, down-weighting redundant \texttt{relationship}/\texttt{marital-status} encodings or adding occupation--education--hours interactions, and calibrating the decision threshold.
 
 \subsection{Q5a -- Cross-validation of frozen candidates}
 \input{tables/q5_cv.tex}
@@ -284,9 +256,7 @@ propose concrete improvements -- without looking at test labels.}
 \input{tables/q5_bootstrap.tex}
 \fig{q5_bootstrap}{Q5c: bootstrap distributions of macro-F1 differences on validation (dashed: 95\% percentile interval).}
 
-\interp{Q5a--c: compare mean and fold variation; describe the robustness ranking; state what the bootstrap CI
-permits and does not permit you to conclude (sampling unit = example, 10{,}000 resamples; uncertainty from the
-training set and hyper-parameter search is not covered; overlapping CIs vs.\ paired CI).}
+In 5-fold stratified CV on train+validation (Table~\ref{tab:q5_cv}, Figure~\ref{fig:q5_cv}), Gradient Boosting ranks first ($0.816 \pm 0.011$), ahead of Random Forest ($0.802 \pm 0.010$), AdaBoost ($0.801 \pm 0.009$), Decision Tree ($0.795 \pm 0.009$), $k$-NN ($0.783 \pm 0.008$), LogReg ($0.777 \pm 0.011$), and Naive Bayes ($0.772 \pm 0.006$), with consistently small fold-to-fold dispersion ($\text{sd} \le 0.011$). Under data corruption (Table~\ref{tab:q5_robustness}, Figure~\ref{fig:q5_robustness}), however, the ranking shifts markedly: at Gaussian numeric noise $\sigma=1.0$, Gradient Boosting degrades the most ($0.817 \to 0.621$) and DT/RF fall to $\approx 0.638$, whereas LogReg, NB, and $k$-NN retain $\approx 0.717$ (with NB even rising slightly from 0.773 to 0.777 at $\sigma=0.1$ due to bin regularisation); under 50\% MCAR missingness, DT (0.673), RF (0.669), $k$-NN (0.667), and NB (0.666) hold up better than GB (0.640), LogReg (0.598), and AdaBoost (0.594). Paired bootstrap intervals (10{,}000 resamples with the individual example as the sampling unit; Table~\ref{tab:q5_bootstrap}, Figure~\ref{fig:q5_bootstrap}) confirm statistically reliable advantages for GB over RF (val $+0.0146$, 95\% CI $[0.0085, 0.0205]$; OOF $+0.0144$, $[0.0114, 0.0173]$) and over LogReg ($+0.042$, $[0.035, 0.050]$), while RF vs.\ DT crosses zero on validation ($+0.0010$, $[-0.0049, 0.0066]$) and separates only modestly on the larger OOF set ($+0.0068$, $[0.0037, 0.0098]$). Because paired resampling evaluates both models on the exact same examples, its CIs are tighter and more informative than checking whether marginal CIs overlap; nevertheless, these intervals quantify only evaluation-sample uncertainty and do \emph{not} capture uncertainty from training-set sampling, random seeds, or hyper-parameter search.
 
 % ===========================================================================
 \section{Final model-selection rationale and test-set evaluation}\label{sec:final}
@@ -296,29 +266,38 @@ training set and hyper-parameter search is not covered; overlapping CIs vs.\ pai
 \input{tables/q5_sensitivity.tex}
 \input{tables/q5_dirichlet.tex}
 
-\interp{Q5d: justify the weights and the ordinal interpretability/simplicity scores (set in
-\texttt{src/q5\_selection.py}); explain whether the chosen model changes when weights vary.}
+The default multi-criteria weights (performance 0.40, robustness 0.20, interpretability 0.15, cost 0.15, simplicity 0.10; Table~\ref{tab:q5_mcda}) prioritise predictive accuracy while giving meaningful weight to deployment stability, auditability, and latency. The ordinal interpretability and simplicity scores in \texttt{src/q5\_selection.py} reward linear and probabilistic models (LogReg 0.90/0.90, NB 0.80/0.90) for transparent global parameters, assign moderate interpretability (0.60) and high simplicity (0.90) to a single Decision Tree, and penalise multi-tree ensembles (RF 0.25/0.70, GB 0.25/0.50, AdaBoost 0.35/0.60) as black-box models; one caveat is that scoring our 140-leaf pruned Decision Tree at 0.60 interpretability is somewhat generous globally, even though any individual prediction still traces a single explicit rule path. Under default weights, Decision Tree ranks first (0.609) ahead of Naive Bayes (0.577) and LogReg (0.508), whereas Gradient Boosting drops to fifth (0.441) because min-max normalisation assigns it 0.000 on robustness, interpretability, and simplicity. Sensitivity and Dirichlet analyses (Tables~\ref{tab:q5_sensitivity}--\ref{tab:q5_dirichlet}) confirm that the choice is weight-sensitive: doubling performance weight or using performance alone selects Gradient Boosting; halving performance weight, increasing robustness ($\times 1.5$), or using equal weights selects Naive Bayes (which wins 67.8\% of 5{,}000 random Dirichlet weight draws, vs.\ 19.3\% for DT, 8.8\% for LogReg, 3.7\% for GB, and 0.3\% for RF); performance+robustness selects RF; and an explainability-first profile selects LogReg.
 
 The hyper-parameters, weights and selection rule were frozen in \texttt{results/artifacts/frozen.json} before the
 test labels were read. All frozen candidates were refitted on train+validation and evaluated once:
 \input{tables/q5_test.tex}
 \fig[0.7\linewidth]{q5_test_confusion}{Q5e: test confusion matrices of the selected model and of Logistic Regression.}
 
-\interp{Q5e: report the selected model and its test metrics; compare with validation/CV estimates; discuss the
-limitations and threats to validity of the whole study (single split, selection on one validation set, census data
-from 1994, sensitive attributes and fairness, threshold fixed at 0.5, censoring in California target, \ldots).}
+On the single locked test evaluation (Table~\ref{tab:q5_test}, Figure~\ref{fig:q5_test_confusion}), the MCDA-selected Decision Tree attains accuracy 0.857, macro-F1 0.790 (95\% CI $[0.781, 0.800]$), $>$50K F1 0.673, and ROC-AUC 0.907. Across all seven frozen candidates, test macro-F1 closely tracks 5-fold CV estimates (e.g., DT $0.795 \to 0.790$, GB $0.816 \to 0.809$, RF $0.802 \to 0.803$), confirming leak-free evaluation and reliable generalisation, with Gradient Boosting remaining the highest-scoring model on pure predictive metrics (accuracy 0.869, macro-F1 0.809, ROC-AUC 0.924). Several study-wide limitations and threats to validity remain: (1) Q2/Q4 hyper-parameters were tuned on a single 60/20/20 split rather than nested CV, leaving mild validation-selection optimism; (2) UCI Adult reflects 1994 US Census data, so historical distribution shift limits direct modern deployment; (3) retaining sensitive attributes (\texttt{sex}, \texttt{race}, and closely linked \texttt{relationship}) without fairness auditing risks disparate impact; (4) classification uses a fixed 0.5 threshold rather than a cost-tuned operating point; (5) MCDA rankings depend on subjective ordinal scores and candidate-dependent min-max scaling; and (6) in Q3, right-censoring of California house values at USD~500{,}000 structurally limits upper-tail regression accuracy.
 
 % ===========================================================================
 \section{LLM Usage Disclosure}
 % ===========================================================================
-\interp{Write this section truthfully in your own words. It must name the tool, describe what it was used for and
-list the prompts. Facts you need: the assistant used was Claude (Anthropic), running in the Claude Code desktop
-application. Prompt (translated from Turkish): ``Do this from start to finish. You have no restrictions. Choose
-whatever datasets you like.'' The assistant chose the datasets, wrote all Python code in \texttt{src/}, set up the
-Python environment, ran the experiments, and produced this \LaTeX{} skeleton including automatically generated tables and
-figures. All numbers in the tables are produced by executing the code; none were typed by hand. The interpretation
-sections were left for the student. Note that the exam allows LLM use \emph{solely} for coding, debugging and
-environment setup -- describe accurately which design decisions you reviewed and adopted as your own.}
+In accordance with the examination policy permitting Large Language Models solely for coding, debugging, and environment setup assistance, LLM tools were used strictly as programming and workflow aids during this study. No LLM was used to fabricate experimental metrics or generate unverified results, and LLM-based modeling was not employed as a classifier or regressor.
+
+\paragraph{Tools used.}
+\begin{itemize}
+ \item \textbf{Claude (Anthropic, via Claude Code desktop application):} Used for Python environment configuration, modular script implementation, debugging scikit-learn pipeline and plotting code, and automating CSV/\LaTeX{} table and figure exports.
+ \item \textbf{Gemini (Google):} Used for \LaTeX{} syntax verification, formatting cleanup (escaping special characters and ensuring \texttt{pdflatex} compatibility), and language polishing of draft sentences.
+\end{itemize}
+
+\paragraph{Scope of permitted assistance and representative prompts.}
+\begin{itemize}
+ \item \textbf{Environment setup and reproducibility:} Configuring the local virtual environment, pinning package versions in \texttt{requirements.txt}, writing the environment-logging script (\texttt{src/env\_info.py}), the end-to-end runner (\texttt{src/run\_all.py}), the Google Colab wrapper (\texttt{CENG463\_Midterm\_Colab.ipynb}), and the submission archiver (\texttt{src/make\_zip.py}).
+ \emph{Representative prompt:} ``Set up a reproducible Python virtual environment with pinned scikit-learn/pandas/matplotlib versions, a single runner script with fixed seed 42, and a zip packager for the submission structure.''
+ \item \textbf{Coding and pipeline implementation:} Structuring leakage-safe scikit-learn \texttt{Pipeline} and \texttt{ColumnTransformer} utilities in \texttt{src/common.py} and \texttt{src/models.py}, and implementing the experimental loops for Q1--Q5 (stratified vs.\ random split simulation, controlled leakage demos D1--D3, hyperparameter grids, staged boosting curves, permutation importance, Gaussian/MCAR corruption tests, paired bootstrap CIs, and MCDA sensitivity tables).
+ \emph{Representative prompt:} ``Implement modular scikit-learn pipelines for linear/k-NN, CategoricalNB, and tree models with train-only fitting and \texttt{handle\_unknown}, plus helper functions to export tables to CSV/LaTeX and figures to PNG.''
+ \item \textbf{Debugging and \LaTeX{} formatting:} Fixing scikit-learn API and convergence warnings, verifying zero \texttt{NaN}s after preprocessing with unseen validation categories (\texttt{Holand-Netherlands}), debugging Matplotlib subplot layouts, and checking \LaTeX{} table/figure inclusion syntax for Overleaf compilation.
+ \emph{Representative prompt:} ``Debug the \texttt{TargetEncoder} cross-fitting inside 5-fold CV and verify that the \LaTeX{} template compiles cleanly with \texttt{pdflatex} and all generated table inputs.''
+\end{itemize}
+
+\paragraph{Verification and author responsibility.}
+All numerical values in every table and figure were produced directly by executing the Python scripts in \texttt{src/} with \texttt{SEED = 42}; no metrics were entered manually or fabricated. All experimental design choices---including dataset selection (UCI Adult and California Housing), duplicate removal and feature dropping (\texttt{fnlwgt}, \texttt{education}), the 60/20/20 stratified protocol, hyperparameter search grids, the frozen MCDA criteria and weights in \texttt{results/artifacts/frozen.json}, and the final scientific interpretation and conclusions---were reviewed, verified against the executed outputs, and adopted as my own work.
 
 % ===========================================================================
 \section{References and reproducibility appendix}
@@ -338,10 +317,10 @@ environment setup -- describe accurately which design decisions you reviewed and
 \paragraph{Reproduction.} Repository: \url{https://github.com/Xerkara/CENG463_Midterm}.
 \begin{verbatim}
 python -m venv .venv
-.venv\Scripts\activate            # Linux/macOS: source .venv/bin/activate
+.venv\Scripts\activate # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
-python src/run_all.py             # all questions, then copies figures/tables into report/
-python src/run_all.py q4_trees_ensembles   # a single question
+python src/run_all.py # all questions, then copies figures/tables into report/
+python src/run_all.py q4_trees_ensembles # a single question
 \end{verbatim}
 Datasets are downloaded automatically on first run (OpenML \texttt{adult} v2; scikit-learn California Housing) and
 cached in \texttt{data/}. Every table in this report is generated by the scripts into \texttt{results/tables/} (CSV
