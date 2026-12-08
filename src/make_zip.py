@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sid = sys.argv[1] if len(sys.argv) > 1 else "StudentID"
 out = ROOT.parent / f"CENG463_Midterm_{sid}.zip"
-skip_dirs = {".venv", "__pycache__", ".ipynb_checkpoints", ".git"}
+skip_dirs = {".venv", "__pycache__", ".ipynb_checkpoints", ".git", "_BENI_OKU"}
 skip_ext = {".aux", ".log", ".out", ".toc", ".synctex.gz", ".pyc"}
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     for f in ROOT.rglob("*"):
